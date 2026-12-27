@@ -14,7 +14,7 @@
   var EZ0 = 3.0;
   var HALF_H = 1;
   var DEPTH = 6;
-  var TAU = 0.09;
+  var TAU = 0.060; /* single smoothing stage (tracker EMA removed in PR #5) */
   var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
   var fineMq = window.matchMedia("(pointer: fine)");
   var coarseMq = window.matchMedia("(pointer: coarse)");
@@ -73,7 +73,8 @@
     scene.fog = new THREE.FogExp2(0x070a12, 0.06);
     spinners = [];
     var hw = halfW, hh = HALF_H;
-    var W = hw * 1.6, H = hh * 1.6; /* walls extend beyond the glass so edges stay covered when the eye moves */
+    var W = hw, H = hh; /* walls meet the screen window at z = 0 */
+    var fit = Math.min(1, hw / 0.95); /* shrink/reposition targets on narrow canvases so none crosses a side wall */
 
     /* Glass outline at z = 0 (the window frame) */
     scene.add(line([[-hw, -hh, 0], [hw, -hh, 0], [hw, hh, 0], [-hw, hh, 0], [-hw, -hh, 0]], 0x818cf8, 0.55));
@@ -103,16 +104,16 @@
 
     /* Back wall grid */
     var back = [];
-    var bx = Math.max(W, hw * 1.2), by = H;
+    var bx = W, by = H;
     for (var gx = -bx; gx <= bx + 1e-6; gx += 0.25) back.push([[gx, -by, -DEPTH], [gx, by, -DEPTH]]);
     for (var gy = -by; gy <= by + 1e-6; gy += 0.25) back.push([[-bx, gy, -DEPTH], [bx, gy, -DEPTH]]);
     scene.add(segments(back, 0x384563, 0.9));
 
     /* Back wall ring */
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.012, 8, 96), new THREE.MeshBasicMaterial({ color: 0x818cf8 }));
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.62 * fit, 0.012 * fit, 8, 96), new THREE.MeshBasicMaterial({ color: 0x818cf8 }));
     ring.position.set(0, 0, -DEPTH + 0.01);
     scene.add(ring);
-    var ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.008, 8, 64), new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.6 }));
+    var ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.30 * fit, 0.008 * fit, 8, 64), new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.6 }));
     ring2.position.set(0, 0, -DEPTH + 0.01);
     scene.add(ring2);
 
@@ -121,35 +122,35 @@
     }
 
     /* Wireframe cube on a depth stalk at z = -4.5 */
-    var cubeX = -0.55 * Math.min(hw, 1.2);
-    var cube = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.42, 0.42, 0.42)), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
-    cube.position.set(cubeX, -0.25, -4.5);
+    var cubeX = -Math.min(0.55 * Math.min(hw, 1.2), 0.40 * hw) * fit;
+    var cube = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.42 * fit, 0.42 * fit, 0.42 * fit)), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+    cube.position.set(cubeX, -0.25 * fit, -4.5);
     scene.add(cube);
-    scene.add(stalk(cubeX, -0.46, -4.5, 0x38bdf8));
+    scene.add(stalk(cubeX, -0.46 * fit, -4.5, 0x38bdf8));
     spinners.push({ obj: cube, speed: 0.25 });
 
     /* Wireframe octahedron on a stalk at z = -3.0 */
-    var octX = 0.55 * Math.min(hw, 1.2);
-    var oct = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.3)), new THREE.LineBasicMaterial({ color: 0x34d399 }));
-    oct.position.set(octX, -0.2, -3.0);
+    var octX = Math.min(0.55 * Math.min(hw, 1.2), 0.46 * hw) * fit;
+    var oct = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.30 * fit)), new THREE.LineBasicMaterial({ color: 0x34d399 }));
+    oct.position.set(octX, -0.20 * fit, -3.0);
     scene.add(oct);
-    scene.add(stalk(octX, -0.5, -3.0, 0x34d399));
+    scene.add(stalk(octX, -0.5 * fit, -3.0, 0x34d399));
     spinners.push({ obj: oct, speed: -0.35 });
 
     /* Floating target rings at z = -1.8, left and right */
     [-1, 1].forEach(function (side) {
-      var tx = side * 0.62 * Math.min(hw * 1.1, 1.3);
-      var t = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.012, 8, 48), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      t.position.set(tx, 0.38, -1.8);
+      var tx = side * 0.62 * Math.min(hw * 1.1, 1.3) * fit;
+      var t = new THREE.Mesh(new THREE.TorusGeometry(0.17 * fit, 0.012 * fit, 8, 48), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      t.position.set(tx, 0.38 * fit, -1.8);
       scene.add(t);
-      var inner = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 8, 32), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.7 }));
-      inner.position.set(tx, 0.38, -1.8);
+      var inner = new THREE.Mesh(new THREE.TorusGeometry(0.07 * fit, 0.008 * fit, 8, 32), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.7 }));
+      inner.position.set(tx, 0.38 * fit, -1.8);
       scene.add(inner);
     });
 
     /* Near-glass ring slightly in front of the glass, near the lower-left corner */
-    var near = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.014, 8, 64), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
-    near.position.set(-hw * 0.72, -0.62, 0.25);
+    var near = new THREE.Mesh(new THREE.TorusGeometry(0.20 * fit, 0.014 * fit, 8, 64), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
+    near.position.set(-hw * 0.72, -0.62 * fit, 0.25);
     scene.add(near);
     spinners.push({ obj: near, speed: 0.15, axis: "z" });
 
@@ -158,17 +159,24 @@
 
   function fmt(v) { var n = Number(v) || 0; return (n >= 0 ? "+" : "\u2212") + Math.abs(n).toFixed(2); }
 
+  var lastVars = {};
+  function writeVar(name, value) {
+    if (lastVars[name] === value) return;
+    root.style.setProperty(name, value);
+    lastVars[name] = value;
+  }
+
   function updateReadout(force) {
     var now = performance.now();
     if (!force && now - lastReadout < 100) return;
     lastReadout = now;
     var x = clamp(current.x / halfW, -1, 1);
     var y = clamp(-current.y / HALF_H, -1, 1);
-    root.style.setProperty("--eye-x", x.toFixed(4));
-    root.style.setProperty("--eye-y", y.toFixed(4));
-    root.style.setProperty("--eye-z", (current.z / EZ0).toFixed(4));
-    if (readout && mode !== "eye") readout.textContent = "(" + fmt(x) + ", " + fmt(y) + ", " + (current.z / EZ0).toFixed(2) + ")";
-    if (readout && mode === "eye") readout.textContent = "(" + fmt(x) + ", " + fmt(y) + ", " + (current.z / EZ0).toFixed(2) + ")";
+    writeVar("--eye-x", x.toFixed(4));
+    writeVar("--eye-y", y.toFixed(4));
+    writeVar("--eye-z", (current.z / EZ0).toFixed(4));
+    var txt = "(" + fmt(x) + ", " + fmt(y) + ", " + (current.z / EZ0).toFixed(2) + ")";
+    if (readout && readout.textContent !== txt) readout.textContent = txt;
   }
 
   function updateInputLabel() {
@@ -222,7 +230,13 @@
   }
   function requestRender() { lastT = 0; schedule(); }
 
+  function pixelRatioCap() {
+    var mobile = window.innerWidth <= 900 || coarseMq.matches;
+    return Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2);
+  }
+
   function resize() {
+    if (renderer) renderer.setPixelRatio(pixelRatioCap());
     var s = size();
     var next = s.w / s.h;
     if (renderer) {
@@ -264,7 +278,7 @@
     import(THREE_URL).then(function (mod) {
       THREE = mod;
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: "low-power" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(pixelRatioCap());
       var s = size();
       halfW = s.w / s.h;
       buildScene();
@@ -294,10 +308,12 @@
     if (source === "pointer" && mode === "eye") return;
     var gain = source === "eye" && isMobileView() ? 1.35 : 1;
     var x = (Number(ex) || 0) * gain, y = (Number(ey) || 0) * gain;
+    var xLim = 0.95 * Math.max(halfW, 1.0);
+    var yLim = 0.90;
     target = {
-      x: clamp(x, -0.6 * halfW, 0.6 * halfW),
-      y: clamp(y, -0.6, 0.6),
-      z: clamp(typeof ez === "number" ? ez : EZ0, 1.6, 5.0)
+      x: clamp(x, -xLim, xLim),
+      y: clamp(y, -yLim, yLim),
+      z: clamp(typeof ez === "number" ? ez : EZ0, 2.4, 3.6)
     };
     lastInteraction = performance.now();
     requestRender();

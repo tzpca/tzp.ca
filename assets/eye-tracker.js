@@ -10,7 +10,7 @@
 
   var VISION_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/vision_bundle.mjs";
   var WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm";
-  var MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+  var MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
   var PRIVACY = "Camera video stays 100% local in your browser — nothing is recorded, stored, or sent to any server.";
 
   var pill = document.querySelector(".pill-eye");
@@ -25,7 +25,7 @@
   var seenFace = false;
   var stream = null;
   var video = null;
-  var landmarker = null;
+  var detector = null;
   var visionMod = null;
   var fileset = null;
   var delegate = "GPU";
@@ -44,7 +44,6 @@
   var stableFrames = 0;
   var calib = null; /* { iod0, sx0, my0 } in memory only */
   var recalibrate = false;
-  var smooth = { x: 0.5, y: 0.5, z: 1 };
   var session = 0; /* increments on every stop to cancel pending starts */
   var lastReadoutAt = 0;
   var popover = null;
@@ -292,18 +291,17 @@
     return !!(window.isSecureContext && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function");
   }
 
-  function createLandmarker(del) {
-    return visionMod.FaceLandmarker.createFromOptions(fileset, {
+  function createDetector(del) {
+    return visionMod.FaceDetector.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: MODEL_URL, delegate: del },
       runningMode: "VIDEO",
-      numFaces: 1,
-      outputFaceBlendshapes: false,
-      outputFacialTransformationMatrixes: false
+      minDetectionConfidence: 0.5,
+      minSuppressionThreshold: 0.3
     });
   }
 
-  function loadLandmarker() {
-    if (landmarker) return Promise.resolve(landmarker);
+  function loadDetector() {
+    if (detector) return Promise.resolve(detector);
     var p = visionMod ? Promise.resolve(visionMod) : import(VISION_URL).catch(function (err) {
       throw trackerError("module", err);
     });
@@ -314,14 +312,14 @@
     }).then(function (fs) {
       fileset = fs;
       delegate = "GPU";
-      return createLandmarker("GPU").catch(function () {
+      return createDetector("GPU").catch(function () {
         delegate = "CPU";
-        return createLandmarker("CPU");
+        return createDetector("CPU");
       });
     }).catch(function (err) {
       if (err && err.name === "TrackerLoadError") throw err;
       throw trackerError("model", err);
-    }).then(function (lm) { landmarker = lm; detectErrors = 0; cpuRetried = delegate === "CPU"; return lm; });
+    }).then(function (lm) { detector = lm; detectErrors = 0; cpuRetried = delegate === "CPU"; return lm; });
   }
 
   function requestCamera() {
@@ -431,7 +429,7 @@
     requestCamera().then(function (s) {
       if (mySession !== session) { s.getTracks().forEach(function (t) { t.stop(); }); return null; }
       stream = s;
-      return attachVideo(s).then(function () { return loadLandmarker(); });
+      return attachVideo(s).then(function () { return loadDetector(); });
     }).then(function (lm) {
       if (!lm || mySession !== session) return;
       state = "tracking";
@@ -442,7 +440,6 @@
       framesAnalysed = 0;
       facesSeen = 0;
       lastVideoTime = -1;
-      smooth = { x: 0.5, y: 0.5, z: 1 };
       lastFaceAt = performance.now();
       lastActivity = performance.now();
       trackingStartedAt = performance.now();
@@ -552,12 +549,12 @@
           if (delegate === "GPU" && !cpuRetried) {
             cpuRetried = true;
             var mySession = session;
-            try { if (landmarker && landmarker.close) landmarker.close(); } catch (e2) { /* ignore */ }
-            landmarker = null;
+            try { if (detector && detector.close) detector.close(); } catch (e2) { /* ignore */ }
+            detector = null;
             delegate = "CPU";
-            createLandmarker("CPU").then(function (lm) {
+            createDetector("CPU").then(function (lm) {
               if (mySession !== session) return;
-              landmarker = lm;
+              detector = lm;
               detectErrors = 0;
             }).catch(function (e3) { if (mySession === session) failRuntime(e3); });
           } else {
@@ -575,11 +572,25 @@
     scheduleFrame();
   }
 
+  function finitePoint(p) {
+    return !!p && isFinite(p.x) && isFinite(p.y);
+  }
+
   function infer(now) {
-    if (!landmarker) return;
-    var res = landmarker.detectForVideo(video, now);
-    var faces = res && res.faceLandmarks;
-    if (!faces || !faces.length) {
+    if (!detector) return;
+    var res = detector.detectForVideo(video, now);
+    var dets = (res && res.detections) || [];
+    var vw = video.videoWidth || 320, vh = video.videoHeight || 240;
+    /* BlazeFace keypoints: [0] right eye, [1] left eye (normalized). Pick the
+       closest face: the candidate with the largest inter-eye distance. */
+    var best = null;
+    for (var di = 0; di < dets.length; di++) {
+      var kp = dets[di] && dets[di].keypoints;
+      if (!kp || kp.length < 2 || !finitePoint(kp[0]) || !finitePoint(kp[1])) continue;
+      var iodPxC = Math.hypot((kp[0].x - kp[1].x) * vw, (kp[0].y - kp[1].y) * vh);
+      if (!best || iodPxC > best.iodPx) best = { r: kp[0], l: kp[1], iodPx: iodPxC };
+    }
+    if (!best) {
       stableFrames = 0;
       if (now - lastFaceAt > 400 && !faceLost) {
         faceLost = true;
@@ -592,20 +603,12 @@
       return;
     }
     facesSeen++;
-    var lm = faces[0];
-    var l, r;
-    if (lm.length > 473) {
-      l = lm[468]; r = lm[473];
-    } else {
-      l = { x: (lm[33].x + lm[133].x) / 2, y: (lm[33].y + lm[133].y) / 2 };
-      r = { x: (lm[362].x + lm[263].x) / 2, y: (lm[362].y + lm[263].y) / 2 };
-    }
+    var l = best.l, r = best.r;
     var mx = (l.x + r.x) / 2;
     var my = (l.y + r.y) / 2;
     var sx = 1 - mx;
-    var vw = video.videoWidth || 320, vh = video.videoHeight || 240;
-    var iodN = Math.hypot((r.x - l.x) * vw, (r.y - l.y) * vh) / vw;
-    if (!(iodN > 0)) return;
+    var iodN = best.iodPx / vw;
+    if (!(iodN > 0) || !isFinite(sx) || !isFinite(my)) return;
 
     lastFaceAt = now;
     var wasLost = faceLost;
@@ -617,22 +620,22 @@
       stableFrames++;
       if (stableFrames >= 15) {
         calib = { iod0: iodN, sx0: sx, my0: my };
-        smooth = { x: sx, y: my, z: iodN };
         recalibrate = false;
         updateUi();
       }
       return;
     }
 
-    var a = 0.25;
-    smooth.x += (sx - smooth.x) * a;
-    smooth.y += (my - smooth.y) * a;
-    smooth.z += (iodN - smooth.z) * a;
-
+    /* Raw per-detection mapping: the only smoothing stage is the render loop (TAU 60 ms). */
+    var XY_GAIN = 4.4;
+    var Z_GAIN = 0.35;
     var hw = halfW();
-    var ex = (smooth.x - calib.sx0) * 2 * 1.6 * hw;
-    var ey = -(smooth.y - calib.my0) * 2 * 1.6;
-    var ez = ez0() * (calib.iod0 / smooth.z);
+    var xSpan = Math.max(hw, 1.0); /* portrait: scale horizontal travel by HALF_H = 1, not by the narrow halfW */
+    var ex = (sx - calib.sx0) * XY_GAIN * xSpan;
+    var ey = -(my - calib.my0) * XY_GAIN;
+    var ezRaw = ez0() * (calib.iod0 / iodN);
+    var ez = ez0() + (ezRaw - ez0()) * Z_GAIN;
+    if (!isFinite(ex) || !isFinite(ey) || !isFinite(ez)) return;
     var s2 = stageApi();
     if (s2 && typeof s2.setEye === "function") s2.setEye(ex, ey, ez, "eye");
   }
