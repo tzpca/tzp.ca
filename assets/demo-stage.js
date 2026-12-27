@@ -1,0 +1,398 @@
+/* 3D Off-Axis "Fish Tank VR" demo. Three.js 0.170.0 recessed grid chamber with
+   depth targets. Camera-off input: mouse move (fine pointers) or touch drag.
+   Camera-on input: the shared local eye tracker (assets/eye-tracker.js) via
+   window.TZPStage.setEye. No gyroscope / device orientation is used. */
+(function () {
+  "use strict";
+
+  var THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+  var root = document.documentElement;
+  var main = document.getElementById("demo");
+  var canvas = document.getElementById("demo-gl");
+  if (!main || !canvas) return;
+
+  var EZ0 = 3.0;
+  var HALF_H = 1;
+  var DEPTH = 6;
+  var TAU = 0.09;
+  var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var fineMq = window.matchMedia("(pointer: fine)");
+  var coarseMq = window.matchMedia("(pointer: coarse)");
+
+  var THREE = null, renderer = null, scene = null, camera = null;
+  var spinners = [];
+  var halfW = 1;
+  var target = { x: 0, y: 0, z: EZ0 };
+  var current = { x: 0, y: 0, z: EZ0 };
+  var mode = "scroll"; /* scroll = camera off (mouse/touch), eye = tracking */
+  var webglState = "idle";
+  var raf = 0, lastT = 0, lastInteraction = 0;
+  var inputLabel = document.querySelector("[data-demo-input]");
+  var readout = document.querySelector("[data-eye-readout]");
+  var lastReadout = 0;
+
+  function debug() { if (window.console && console.debug) console.debug.apply(console, arguments); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function isFlat() { return root.getAttribute("data-flat") === "true"; }
+  function motionAllowed() { return !isFlat() && !reducedMq.matches; }
+  function isMobileView() { return window.innerWidth <= 900 || coarseMq.matches; }
+
+  function size() {
+    var r = main.getBoundingClientRect();
+    return { w: Math.max(1, Math.round(r.width)), h: Math.max(1, Math.round(r.height)) };
+  }
+
+  function applyOffAxis(cam, ex, ey, ez, hw, hh, near, far) {
+    near = near || 0.1; far = far || 50;
+    var left = near * (-hw - ex) / ez;
+    var right = near * (hw - ex) / ez;
+    var top = near * (hh - ey) / ez;
+    var bottom = near * (-hh - ey) / ez;
+    cam.projectionMatrix.makePerspective(left, right, top, bottom, near, far, cam.coordinateSystem);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    cam.position.set(ex, ey, ez);
+    cam.quaternion.identity();
+    cam.updateMatrixWorld(true);
+  }
+
+  function line(pts, color, opacity) {
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); })), new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: opacity }));
+  }
+
+  function segments(list, color, opacity) {
+    var arr = [];
+    list.forEach(function (s) { arr.push(s[0][0], s[0][1], s[0][2], s[1][0], s[1][1], s[1][2]); });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(arr, 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: opacity }));
+  }
+
+  function buildScene() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0f19);
+    scene.fog = new THREE.FogExp2(0x070a12, 0.06);
+    spinners = [];
+    var hw = halfW, hh = HALF_H;
+    var W = hw * 1.6, H = hh * 1.6; /* walls extend beyond the glass so edges stay covered when the eye moves */
+
+    /* Glass outline at z = 0 (the window frame) */
+    scene.add(line([[-hw, -hh, 0], [hw, -hh, 0], [hw, hh, 0], [-hw, hh, 0], [-hw, -hh, 0]], 0x818cf8, 0.55));
+
+    var segs = [];
+    /* Ribs every 0.5 z on floor, ceiling, left and right walls */
+    for (var z = -0.5; z >= -DEPTH - 1e-6; z -= 0.5) {
+      segs.push([[-W, -H, z], [W, -H, z]]);
+      segs.push([[-W, H, z], [W, H, z]]);
+      segs.push([[-W, -H, z], [-W, H, z]]);
+      segs.push([[W, -H, z], [W, H, z]]);
+    }
+    /* Longitudinal lines converging to the back */
+    var n = 8;
+    for (var i = 0; i <= n; i++) {
+      var x = -W + (2 * W * i) / n;
+      segs.push([[x, -H, 0], [x, -H, -DEPTH]]);
+      segs.push([[x, H, 0], [x, H, -DEPTH]]);
+    }
+    var m = 6;
+    for (var j = 0; j <= m; j++) {
+      var y = -H + (2 * H * j) / m;
+      segs.push([[-W, y, 0], [-W, y, -DEPTH]]);
+      segs.push([[W, y, 0], [W, y, -DEPTH]]);
+    }
+    scene.add(segments(segs, 0x1f2738, 0.95));
+
+    /* Back wall grid */
+    var back = [];
+    var bx = Math.max(W, hw * 1.2), by = H;
+    for (var gx = -bx; gx <= bx + 1e-6; gx += 0.25) back.push([[gx, -by, -DEPTH], [gx, by, -DEPTH]]);
+    for (var gy = -by; gy <= by + 1e-6; gy += 0.25) back.push([[-bx, gy, -DEPTH], [bx, gy, -DEPTH]]);
+    scene.add(segments(back, 0x384563, 0.9));
+
+    /* Back wall ring */
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.012, 8, 96), new THREE.MeshBasicMaterial({ color: 0x818cf8 }));
+    ring.position.set(0, 0, -DEPTH + 0.01);
+    scene.add(ring);
+    var ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.008, 8, 64), new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.6 }));
+    ring2.position.set(0, 0, -DEPTH + 0.01);
+    scene.add(ring2);
+
+    function stalk(x, yTop, z, color) {
+      return line([[x, -H, z], [x, yTop, z]], color, 0.45);
+    }
+
+    /* Wireframe cube on a depth stalk at z = -4.5 */
+    var cubeX = -0.55 * Math.min(hw, 1.2);
+    var cube = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.42, 0.42, 0.42)), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+    cube.position.set(cubeX, -0.25, -4.5);
+    scene.add(cube);
+    scene.add(stalk(cubeX, -0.46, -4.5, 0x38bdf8));
+    spinners.push({ obj: cube, speed: 0.25 });
+
+    /* Wireframe octahedron on a stalk at z = -3.0 */
+    var octX = 0.55 * Math.min(hw, 1.2);
+    var oct = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.3)), new THREE.LineBasicMaterial({ color: 0x34d399 }));
+    oct.position.set(octX, -0.2, -3.0);
+    scene.add(oct);
+    scene.add(stalk(octX, -0.5, -3.0, 0x34d399));
+    spinners.push({ obj: oct, speed: -0.35 });
+
+    /* Floating target rings at z = -1.8, left and right */
+    [-1, 1].forEach(function (side) {
+      var tx = side * 0.62 * Math.min(hw * 1.1, 1.3);
+      var t = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.012, 8, 48), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      t.position.set(tx, 0.38, -1.8);
+      scene.add(t);
+      var inner = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 8, 32), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.7 }));
+      inner.position.set(tx, 0.38, -1.8);
+      scene.add(inner);
+    });
+
+    /* Near-glass ring slightly in front of the glass, near the lower-left corner */
+    var near = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.014, 8, 64), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
+    near.position.set(-hw * 0.72, -0.62, 0.25);
+    scene.add(near);
+    spinners.push({ obj: near, speed: 0.15, axis: "z" });
+
+    camera = new THREE.PerspectiveCamera();
+  }
+
+  function fmt(v) { var n = Number(v) || 0; return (n >= 0 ? "+" : "\u2212") + Math.abs(n).toFixed(2); }
+
+  function updateReadout(force) {
+    var now = performance.now();
+    if (!force && now - lastReadout < 100) return;
+    lastReadout = now;
+    var x = clamp(current.x / halfW, -1, 1);
+    var y = clamp(-current.y / HALF_H, -1, 1);
+    root.style.setProperty("--eye-x", x.toFixed(4));
+    root.style.setProperty("--eye-y", y.toFixed(4));
+    root.style.setProperty("--eye-z", (current.z / EZ0).toFixed(4));
+    if (readout && mode !== "eye") readout.textContent = "(" + fmt(x) + ", " + fmt(y) + ", " + (current.z / EZ0).toFixed(2) + ")";
+    if (readout && mode === "eye") readout.textContent = "(" + fmt(x) + ", " + fmt(y) + ", " + (current.z / EZ0).toFixed(2) + ")";
+  }
+
+  function updateInputLabel() {
+    if (!inputLabel) return;
+    if (!motionAllowed()) { inputLabel.textContent = "Flat 2D is on"; return; }
+    if (mode === "eye") { inputLabel.textContent = "Input: Camera (local)"; return; }
+    inputLabel.textContent = coarseMq.matches && !fineMq.matches ? "Input: Touch" : "Input: Mouse / Touch";
+  }
+
+  function settled() {
+    return Math.abs(target.x - current.x) < 0.0004 && Math.abs(target.y - current.y) < 0.0004 && Math.abs(target.z - current.z) < 0.0004;
+  }
+
+  function idleSpinAllowed() {
+    return motionAllowed() && performance.now() - lastInteraction > 2500;
+  }
+
+  function tick(t) {
+    raf = 0;
+    if (document.hidden) return;
+    var dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60;
+    lastT = t;
+    if (motionAllowed()) {
+      var k = 1 - Math.exp(-dt / TAU);
+      current.x += (target.x - current.x) * k;
+      current.y += (target.y - current.y) * k;
+      current.z += (target.z - current.z) * k;
+    } else {
+      current.x = 0; current.y = 0; current.z = EZ0;
+      target = { x: 0, y: 0, z: EZ0 };
+    }
+    if (settled()) { current.x = target.x; current.y = target.y; current.z = target.z; }
+    var spinning = idleSpinAllowed();
+    if (spinning) {
+      spinners.forEach(function (s) {
+        if (s.axis === "z") s.obj.rotation.z += s.speed * dt;
+        else { s.obj.rotation.y += s.speed * dt; s.obj.rotation.x += s.speed * 0.6 * dt; }
+      });
+    }
+    updateReadout(false);
+    if (renderer && scene && camera) {
+      applyOffAxis(camera, current.x, current.y, current.z, halfW, HALF_H);
+      renderer.render(scene, camera);
+    }
+    if (!settled() || spinning) schedule();
+  }
+
+  function schedule() {
+    if (raf || document.hidden) return;
+    raf = requestAnimationFrame(tick);
+  }
+  function requestRender() { lastT = 0; schedule(); }
+
+  function resize() {
+    var s = size();
+    var next = s.w / s.h;
+    if (renderer) {
+      renderer.setSize(s.w, s.h, false);
+      if (Math.abs(next - halfW) > 0.001 && THREE) {
+        halfW = next;
+        scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+        buildScene();
+      }
+    }
+    halfW = next;
+    requestRender();
+  }
+
+  function webglAvailable(c) {
+    try { return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
+  }
+
+  function fallback(on) {
+    root.setAttribute("data-demo-webgl", on ? "off" : "on");
+  }
+
+  function startWebGL() {
+    if (webglState === "loading" || webglState === "on") return;
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.id = "demo-gl";
+      canvas.className = "demo-gl";
+      canvas.setAttribute("aria-hidden", "true");
+      main.insertBefore(canvas, main.firstChild);
+    }
+    if (!webglAvailable(canvas)) {
+      webglState = "failed";
+      canvas.remove(); canvas = null;
+      fallback(true);
+      return;
+    }
+    webglState = "loading";
+    import(THREE_URL).then(function (mod) {
+      THREE = mod;
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: "low-power" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      var s = size();
+      halfW = s.w / s.h;
+      buildScene();
+      renderer.setSize(s.w, s.h, false);
+      canvas.addEventListener("webglcontextlost", function (e) {
+        e.preventDefault();
+        webglState = "failed";
+        renderer = null;
+        if (canvas) { canvas.remove(); canvas = null; }
+        fallback(true);
+      });
+      bindCanvasInput();
+      webglState = "on";
+      fallback(false);
+      requestRender();
+    }).catch(function (err) {
+      debug("Demo WebGL unavailable; showing fallback chamber.", err && err.message);
+      webglState = "failed";
+      if (canvas) { canvas.remove(); canvas = null; }
+      fallback(true);
+    });
+  }
+
+  /* ---------- Eye API (shared with eye-tracker.js) ---------- */
+  function setEye(ex, ey, ez, source) {
+    if (!motionAllowed()) return;
+    if (source === "pointer" && mode === "eye") return;
+    var gain = source === "eye" && isMobileView() ? 1.35 : 1;
+    var x = (Number(ex) || 0) * gain, y = (Number(ey) || 0) * gain;
+    target = {
+      x: clamp(x, -0.6 * halfW, 0.6 * halfW),
+      y: clamp(y, -0.6, 0.6),
+      z: clamp(typeof ez === "number" ? ez : EZ0, 1.6, 5.0)
+    };
+    lastInteraction = performance.now();
+    requestRender();
+  }
+  function setMode(m) {
+    if (["scroll", "eye", "flat"].indexOf(m) === -1) return;
+    mode = m;
+    if (m !== "eye") target = { x: 0, y: 0, z: EZ0 };
+    if (m === "eye") root.setAttribute("data-eye", "on"); else root.removeAttribute("data-eye");
+    updateInputLabel();
+    requestRender();
+  }
+
+  window.TZPStage = Object.assign(window.TZPStage || {}, {
+    setEye: setEye,
+    getEye: function () { return { ex: current.x, ey: current.y, ez: current.z, target: { ex: target.x, ey: target.y, ez: target.z }, halfW: halfW, halfH: HALF_H, ez0: EZ0 }; },
+    setMode: setMode,
+    getMode: function () { return mode; },
+    getCamera: function () { return camera; },
+    getWebGLState: function () { return webglState; },
+    applyOffAxis: applyOffAxis,
+    refreshStatus: function () { updateReadout(true); },
+    getDebug: function () {
+      return {
+        mode: mode,
+        webgl: webglState,
+        current: { ex: current.x, ey: current.y, ez: current.z },
+        target: { ex: target.x, ey: target.y, ez: target.z },
+        halfW: halfW,
+        projection: camera ? [camera.projectionMatrix.elements[8], camera.projectionMatrix.elements[9]] : null,
+        cameraPosition: camera ? [camera.position.x, camera.position.y, camera.position.z] : null
+      };
+    }
+  });
+
+  /* ---------- Mouse / touch fallback ---------- */
+  function onPointerMove(e) {
+    if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+    if (!fineMq.matches || mode === "eye" || !motionAllowed()) return;
+    var nx = (e.clientX / window.innerWidth) * 2 - 1;
+    var ny = (e.clientY / window.innerHeight) * 2 - 1;
+    setEye(nx * 0.5 * halfW, -ny * 0.5, EZ0, "pointer");
+  }
+  function onLeave() { if (mode !== "eye") setEye(0, 0, EZ0, "neutral"); }
+
+  var drag = null;
+  function bindCanvasInput() {
+    if (!canvas) return;
+    canvas.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" || mode === "eye" || !motionAllowed()) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = (e.clientX - drag.x) / window.innerWidth;
+      var dy = (e.clientY - drag.y) / window.innerHeight;
+      setEye(clamp(dx * 2, -1, 1) * 0.5 * halfW, -clamp(dy * 2, -1, 1) * 0.5, EZ0, "pointer");
+    });
+    function end(e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      drag = null;
+      onLeave();
+    }
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+  }
+
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  document.documentElement.addEventListener("pointerleave", onLeave);
+  window.addEventListener("blur", onLeave);
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", resize);
+  if (typeof ResizeObserver === "function") new ResizeObserver(resize).observe(main);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else requestRender();
+  });
+  function onModeChange() {
+    if (!motionAllowed()) { target = { x: 0, y: 0, z: EZ0 }; current = { x: 0, y: 0, z: EZ0 }; }
+    root.classList.toggle("demo-static", !motionAllowed());
+    updateInputLabel();
+    requestRender();
+  }
+  document.addEventListener("tzp:flat-change", onModeChange);
+  if (reducedMq.addEventListener) reducedMq.addEventListener("change", onModeChange);
+
+  function init() {
+    var s = size();
+    halfW = s.w / s.h;
+    root.classList.toggle("demo-static", !motionAllowed());
+    updateInputLabel();
+    updateReadout(true);
+    startWebGL();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

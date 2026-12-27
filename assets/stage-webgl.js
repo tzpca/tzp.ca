@@ -16,7 +16,23 @@
   var fineMq = window.matchMedia("(pointer: fine)");
   var stackedMq = window.matchMedia("(max-width: 900px)");
 
-  var halfW = Math.max(0.1, stage.clientWidth / Math.max(1, stage.clientHeight));
+  var MOBILE_EYE_GAIN = 1.35;
+
+  function isStacked() { return stackedMq.matches; }
+
+  /* Viewport size used for the chamber. On stacked (<= 900px) layouts the
+     chamber is pinned to the visible viewport, not the tall scrolling page. */
+  function viewSize() {
+    if (isStacked()) {
+      var vv = window.visualViewport;
+      var w = Math.round((vv && vv.width) || window.innerWidth);
+      var h = Math.round((vv && vv.height) || window.innerHeight);
+      return { w: Math.max(1, w), h: Math.max(1, h) };
+    }
+    return { w: Math.max(1, stage.clientWidth), h: Math.max(1, stage.clientHeight) };
+  }
+
+  var halfW = (function () { var v = viewSize(); return Math.max(0.1, v.w / v.h); })();
 
   var target = { x: 0, y: 0, z: EZ0 };
   var current = { x: 0, y: 0, z: EZ0 };
@@ -164,9 +180,22 @@
     camera = new THREE.PerspectiveCamera();
   }
 
+  function placeCanvas() {
+    if (!canvas) return;
+    if (isStacked()) {
+      canvas.classList.add("stage-gl-fixed");
+      if (canvas.parentNode !== document.body) document.body.insertBefore(canvas, document.body.firstChild);
+    } else {
+      canvas.classList.remove("stage-gl-fixed");
+      if (canvas.parentNode !== stage) stage.insertBefore(canvas, stage.firstChild);
+    }
+  }
+
   function resize() {
     if (!renderer) return;
-    var w = stage.clientWidth, h = stage.clientHeight;
+    placeCanvas();
+    var vs = viewSize();
+    var w = vs.w, h = vs.h;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     var next = w / h;
@@ -194,11 +223,21 @@
     return Math.abs(target.x - current.x) < 0.0005 && Math.abs(target.y - current.y) < 0.0005 && Math.abs(target.z - current.z) < 0.0005;
   }
 
-  function animate() { return !stackedMq.matches && !reducedMq.matches; }
+  function motionAllowed() {
+    if (isFlat() || reducedMq.matches || mode === "flat") return false;
+    if (mode === "eye") return true;          /* opt-in tracking moves the view on desktop and mobile */
+    return !stackedMq.matches;                /* default mobile stays static (battery) */
+  }
+  function animate() { return motionAllowed(); }
+
+  function syncEyeFlag() {
+    if (mode === "eye" && !isFlat() && !reducedMq.matches) root.setAttribute("data-eye", "on");
+    else root.removeAttribute("data-eye");
+  }
 
   function tick(t) {
     raf = 0;
-    if (document.hidden || isFlat() || mode === "flat") return;
+    if (document.hidden || isFlat() || mode === "flat" || reducedMq.matches) return;
     var dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60;
     lastT = t;
     if (animate()) {
@@ -252,8 +291,9 @@
     c.className = "stage-gl";
     c.setAttribute("aria-hidden", "true");
     c.__tzpUsed = true;
-    stage.insertBefore(c, stage.firstChild);
     canvas = c;
+    stage.insertBefore(c, stage.firstChild);
+    placeCanvas();
     return c;
   }
 
@@ -294,13 +334,15 @@
       THREE = mod;
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: "low-power" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      halfW = stage.clientWidth / Math.max(1, stage.clientHeight);
+      placeCanvas();
+      var vs0 = viewSize();
+      halfW = vs0.w / vs0.h;
       buildChamber();
       canvas.addEventListener("webglcontextlost", function (e) {
         e.preventDefault();
         teardownWebGL("failed");
       });
-      renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+      renderer.setSize(vs0.w, vs0.h, false);
       webglState = "on";
       root.setAttribute("data-webgl", "on");
       statusText();
@@ -323,9 +365,11 @@
   function setEye(ex, ey, ez, source) {
     if (mode === "flat" || isFlat()) return;
     if (source === "pointer" && mode !== "scroll") return;
-    var c = clampEye(Number(ex) || 0, Number(ey) || 0, typeof ez === "number" ? ez : EZ0);
+    var ix = Number(ex) || 0, iy = Number(ey) || 0;
+    if (source === "eye" && isStacked() && mode === "eye") { ix *= MOBILE_EYE_GAIN; iy *= MOBILE_EYE_GAIN; }
+    var c = clampEye(ix, iy, typeof ez === "number" ? ez : EZ0);
     target = c;
-    if (!animate()) { target = { x: 0, y: 0, z: EZ0 }; }
+    if (!motionAllowed()) { target = { x: 0, y: 0, z: EZ0 }; }
     requestRender();
     try { document.dispatchEvent(new CustomEvent("tzp:eye", { detail: { ex: c.x, ey: c.y, ez: c.z, source: source || "neutral" } })); } catch (e) { /* ignore */ }
   }
@@ -335,6 +379,7 @@
     mode = m;
     if (m !== "eye" && m !== "scroll") { /* flat */ }
     if (m === "scroll" || m === "flat") { target = { x: 0, y: 0, z: EZ0 }; }
+    syncEyeFlag();
     statusText();
     listeners.forEach(function (fn) { try { fn(mode); } catch (e) { /* ignore */ } });
     requestRender();
@@ -350,6 +395,21 @@
   api.getCamera = function () { return camera; };
   api.applyOffAxis = applyOffAxis;
   api.refreshStatus = statusText;
+  api.getDebug = function () {
+    var r = canvas ? canvas.getBoundingClientRect() : null;
+    return {
+      mode: mode,
+      layout: isStacked() ? "stacked" : "stage",
+      webgl: webglState,
+      current: { ex: current.x, ey: current.y, ez: current.z },
+      target: { ex: target.x, ey: target.y, ez: target.z },
+      halfW: halfW,
+      projection: camera ? [camera.projectionMatrix.elements[8], camera.projectionMatrix.elements[9]] : null,
+      cameraPosition: camera ? [camera.position.x, camera.position.y, camera.position.z] : null,
+      canvasSize: r ? [r.width, r.height] : null,
+      canvasFixed: !!(canvas && canvas.classList.contains("stage-gl-fixed"))
+    };
+  };
   window.TZPStage = api;
 
   /* ---------- Pointer parallax ---------- */
@@ -387,6 +447,7 @@
       current = { x: 0, y: 0, z: EZ0 };
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       if (renderer) teardownWebGL("skipped");
+      syncEyeFlag();
       syncDom();
     } else {
       if (mode === "flat") mode = "scroll";
@@ -421,11 +482,20 @@
       requestRender();
     }
   });
-  window.addEventListener("resize", function () {
-    halfW = stage.clientWidth / Math.max(1, stage.clientHeight);
+  function onViewportChange() {
+    var vs = viewSize();
+    if (!renderer) halfW = vs.w / vs.h;
+    placeCanvas();
     resize();
     requestRender();
-  });
+  }
+  window.addEventListener("resize", onViewportChange);
+  window.addEventListener("orientationchange", onViewportChange);
+  if (window.visualViewport && typeof window.visualViewport.addEventListener === "function") {
+    window.visualViewport.addEventListener("resize", onViewportChange);
+  }
+  var onStackedChange = function () { onViewportChange(); };
+  if (typeof stackedMq.addEventListener === "function") stackedMq.addEventListener("change", onStackedChange);
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(function () { resize(); }).observe(stage);
   }

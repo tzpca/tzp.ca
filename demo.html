@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="description" content="3D off-axis demo: a recessed grid chamber that shifts with your viewpoint, with optional 100% local in-browser camera tracking.">
+  <title>3D Off-Axis Demo · TZP.ca Inc.</title>
+  <link rel="icon" href="assets/tzp-brand-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/demo.css">
+  <script src="assets/site.js" defer></script>
+  <script type="module" src="assets/demo-stage.js"></script>
+  <script type="module" src="assets/eye-tracker.js"></script>
+</head>
+<body class="page-demo">
+  <a class="skip-link" href="#demo-hud">Skip to demo controls</a>
+  <div class="aperture">
+    <svg class="aperture-brackets" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M0 4 V0 H4" vector-effect="non-scaling-stroke"/>
+      <path d="M96 0 H100 V4" vector-effect="non-scaling-stroke"/>
+      <path d="M100 96 V100 H96" vector-effect="non-scaling-stroke"/>
+      <path d="M4 100 H0 V96" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="index.html" aria-label="TZP.ca Inc.">
+          <img class="brand-mark" src="assets/tzp-brand-mark.svg" alt="" width="32" height="32">
+          <span class="brand-name" aria-hidden="true">TZP.ca</span>
+          <span class="brand-inc" aria-hidden="true">INC.</span>
+        </a>
+        <nav class="primary-nav" aria-label="Primary">
+          <ul class="nav-list">
+            <li><a href="index.html#overview" data-nav="overview">Overview</a></li>
+            <li><a href="index.html#projects" data-nav="projects">Projects</a></li>
+            <li><a href="index.html#build-log" data-nav="build-log">Build Log</a></li>
+            <li><a href="index.html#exhibit" data-nav="exhibit">Architecture</a></li>
+            <li><a href="demo.html" data-nav="demo" aria-current="page">3D Demo</a></li>
+            <li><a href="https://github.com/tzpca" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a></li>
+          </ul>
+        </nav>
+        <div class="header-controls">
+          <button type="button" class="pill pill-flat" data-flat-toggle aria-pressed="false">Flat 2D</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="demo" class="demo-main">
+      <canvas id="demo-gl" class="demo-gl" aria-hidden="true"></canvas>
+      <div id="demo-fallback" class="demo-fallback" aria-hidden="true">
+        <span class="demo-fb-rib demo-fb-1"></span><span class="demo-fb-rib demo-fb-2"></span><span class="demo-fb-rib demo-fb-3"></span>
+        <span class="demo-fb-ring"></span>
+      </div>
+      <section id="demo-hud" class="demo-hud" data-eye-hud tabindex="-1" aria-labelledby="demo-title">
+        <h1 id="demo-title" class="demo-title">3D Off-Axis Demo</h1>
+        <p class="demo-status"><span class="eye-status-dot" aria-hidden="true"></span><span>Status: </span><span data-eye-status aria-live="polite">Off</span></p>
+        <p class="demo-readout"><span class="demo-readout-label">Eye (x, y, z)</span> <span data-eye-readout aria-live="off">(+0.00, +0.00, 1.00)</span></p>
+        <p class="demo-input mono-label" data-demo-input>Input: Mouse</p>
+        <p class="demo-diag" data-eye-diag hidden>Frames analysed: 0 · Faces: 0</p>
+        <p class="demo-message" data-eye-message hidden></p>
+        <div class="demo-actions">
+          <button type="button" class="btn btn-primary" data-eye-start>Start Camera</button>
+          <button type="button" class="btn" data-eye-stop hidden>Stop Camera</button>
+          <button type="button" class="btn" data-eye-recenter>Recenter</button>
+        </div>
+        <p class="demo-privacy">Camera video stays 100% local in your browser — nothing is recorded, stored, or sent to any server. <span class="demo-local">100% local in-browser</span></p>
+        <p class="demo-hint">Camera off: move the mouse or drag to look around the box.</p>
+        <a class="demo-back" href="index.html">← Back to Overview</a>
+      </section>
+    </main>
+
+    <footer class="site-footer demo-footer">
+      <div class="footer-inner">
+        <a href="https://github.com/tzpca" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

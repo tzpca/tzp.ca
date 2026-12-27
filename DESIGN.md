@@ -10,6 +10,7 @@ This document describes the design of the TZP.ca Inc. site as implemented. Part 
 | 2026-12-27 | Rebranded the Chinese lessons project card to **Chinese Practice Lessons**; the repository name stays only as the lookup key and link target. |
 | 2026-12-27 | Architectural Stage redesign, Batch 1 (`feat/architectural-stage-v1`): dark stage, aperture chrome, four-plane Z-depth stack, Exhibit Bay with the hosted agent workflow schematic, dark blog. CSS 3D only; no Three.js, camera or CDN. The `Parallax · Eye-Track` pill is rendered inert (`aria-disabled="true"`) until Batch 2. |
 | 2026-12-27 | Architectural Stage redesign, Batch 2 (`feat/off-axis-eye-tracking`): Three.js 0.170.0 recessed WebGL chamber behind the DOM, true off-axis asymmetric frustum driven by a smoothed viewer eye, desktop mouse parallax, and opt-in local MediaPipe 1.5.0 eye/head tracking that is lazy-loaded only after `Enable Local Eye Tracking`. Camera frames stay in the browser; tracks are released on hidden tab, 60 s idle, Flat 2D, reduced motion or stop. No gyroscope input. Overview focal card given more bottom clearance at 1280×800. |
+| 2026-12-27 | PR #4 (`feat/mobile-eye-tracking-and-demo`): fixed mobile eye tracking, which turned the camera on but showed no motion because eye positions were reset on viewports ≤ 900px, mobile CSS had no eye-driven layer shifts, and the mobile chamber was sized to the full stacked page. Eye mode now animates on mobile, the chamber is pinned to the viewport, cards become translucent with layered shifts while tracking, and a mobile status chip shows live coordinates. Hardened the iOS video element and tracker diagnostics. Added the `demo.html` 3D Off-Axis Demo with mouse, touch-drag and opt-in local camera input, linked from the header and the Eye-Track panel. |
 
 ---
 
@@ -189,6 +190,34 @@ No gyroscope or device-orientation input is used anywhere.
 - The privacy panel is built with DOM APIs by `assets/eye-tracker.js` rather than static markup; behaviour and accessibility match the specification.
 - At 1280×800 the Overview action row and its note now share one line, ending about 18px above the focal card's bottom edge.
 - Browsers themselves log blocked network requests (for example a blocked CDN) as console errors; page code does not.
+
+---
+
+# Part A3 — Mobile eye-tracking fix and 3D Off-Axis Demo (PR #4)
+
+## A3.1 Mobile eye tracking
+
+- `motionAllowed()` in `assets/stage-webgl.js`: false in Flat 2D or reduced motion; true while `mode === "eye"` (desktop and mobile); otherwise true only above 900px, so the default camera-off mobile view stays static.
+- Stacked layouts: the WebGL canvas is moved to `<body>` as `.stage-gl.stage-gl-fixed` (`position: fixed; inset: 0; 100dvh`), sized to the viewport, with `halfW = viewport width / viewport height`. The aperture background becomes transparent while WebGL is on so the chamber is visible. Desktop keeps the stage-sized canvas.
+- Mobile eye gain 1.35 on `source === "eye"` in stacked layouts, before the usual clamps.
+- CSS while `html[data-eye="on"]` at ≤ 900px: translucent planes, Exhibit Bay and blog plane; `translate` shifts of 10px (planes, blog plane), 6px (project cards) and 4 / 9 / 14px (Exhibit Bay dots / traces / nodes); CSS chamber shifts −12px when WebGL is off. Disabled in Flat 2D and reduced motion.
+- Mobile status chip `[data-eye-chip]`, fixed bottom-left, visible while loading, tracking or paused; opens the Eye-Track panel.
+
+## A3.2 Tracker hardening
+
+- Video element attached to `<body>` as `.eye-video` (2 × 2px, opacity 0.01, fixed, no pointer events), with `playsinline`, `webkit-playsinline`, `muted`, `autoplay`; removed on release.
+- Readiness requires `readyState >= 2` and non-zero video dimensions; 8 s timeout → `VideoStalledError`. Inference skips frames whose `currentTime` has not advanced; timestamps are strictly increasing.
+- Runtime GPU → CPU fallback after 3 consecutive `detectForVideo` errors; CPU failure stops with `Tracker error: …`.
+- Specific load errors for the tracking library, the WebAssembly engine and the face model.
+- Status labels and live `(x, y, z)` readout as listed in the README; diagnostics line `Frames analysed: N · Faces: M`.
+- Demo support: when there is no `.pill-eye` but a `[data-eye-hud]` exists, the tracker binds to the HUD controls. `window.TZPEye` exposes `start()`, `stop()`, `recenter()`, `subscribe(fn)`, `getVideo()` and `getStats()`.
+
+## A3.3 3D Off-Axis Demo
+
+- Files: `demo.html`, `assets/demo-stage.js`, `assets/demo.css`; reuses `site.js` (Flat 2D) and `eye-tracker.js`.
+- Scene: background `0x0b0f19`, `FogExp2(0x070a12, 0.06)`, glass outline at z = 0, wall ribs every 0.5 z with converging longitudinal lines, back wall grid and rings at z = −6, cube at −4.5, octahedron at −3.0, target rings at −1.8, near ring at +0.25. Pixel ratio capped at 2. Slow idle rotation of floating shapes only when motion is allowed and input has been idle for 2.5 s.
+- Input: mouse position maps to `ex ∈ ±0.5·halfW`, `ey ∈ ±0.5`; touch drag maps the drag offset and eases back on release; camera tracking uses the shared tracker. No gyroscope.
+- `demo-stage.js` provides the `window.TZPStage` eye API (`setEye`, `getEye`, `setMode`, `getMode`, `getDebug`) for the tracker.
 
 ---
 
