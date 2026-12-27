@@ -11,6 +11,7 @@ This document describes the design of the TZP.ca Inc. site as implemented. Part 
 | 2026-12-27 | Architectural Stage redesign, Batch 1 (`feat/architectural-stage-v1`): dark stage, aperture chrome, four-plane Z-depth stack, Exhibit Bay with the hosted agent workflow schematic, dark blog. CSS 3D only; no Three.js, camera or CDN. The `Parallax · Eye-Track` pill is rendered inert (`aria-disabled="true"`) until Batch 2. |
 | 2026-12-27 | Architectural Stage redesign, Batch 2 (`feat/off-axis-eye-tracking`): Three.js 0.170.0 recessed WebGL chamber behind the DOM, true off-axis asymmetric frustum driven by a smoothed viewer eye, desktop mouse parallax, and opt-in local MediaPipe 1.5.0 eye/head tracking that is lazy-loaded only after `Enable Local Eye Tracking`. Camera frames stay in the browser; tracks are released on hidden tab, 60 s idle, Flat 2D, reduced motion or stop. No gyroscope input. Overview focal card given more bottom clearance at 1280×800. |
 | 2026-12-27 | PR #4 (`feat/mobile-eye-tracking-and-demo`): fixed mobile eye tracking, which turned the camera on but showed no motion because eye positions were reset on viewports ≤ 900px, mobile CSS had no eye-driven layer shifts, and the mobile chamber was sized to the full stacked page. Eye mode now animates on mobile, the chamber is pinned to the viewport, cards become translucent with layered shifts while tracking, and a mobile status chip shows live coordinates. Hardened the iOS video element and tracker diagnostics. Added the `demo.html` 3D Off-Axis Demo with mouse, touch-drag and opt-in local camera input, linked from the header and the Eye-Track panel. |
+| 2026-12-27 | PR #5 (`perf/eye-tracking-and-demo-tuning`): JS-only tuning. Demo chamber walls anchored to the screen window (`W = halfW`, `H = halfH`) with depth targets fitted to narrow canvases; Z response compressed (`Z_GAIN 0.35`, `ez` clamp `[2.4, 3.6]`); tracker EMA removed so only the render-loop smoothing remains (`τ = 60 ms`); eye X/Y gain 4.4 with portrait horizontal travel scaled by `HALF_H`, clamps `±0.95·max(halfW, 1)` / `±0.90`; MediaPipe FaceDetector (BlazeFace short-range) replaces FaceLandmarker; mobile pixel ratio capped at 1.25; unchanged CSS variables and readouts are not rewritten. No HTML or CSS changes. |
 
 ---
 
@@ -147,7 +148,7 @@ Vanilla HTML/CSS/JS; DOM APIs only (`textContent`, `createElement`, `createEleme
 
 - `assets/stage-webgl.js` (loaded as a module after `depth-stack.js` and `exhibit-bay.js`) owns the eye state and extends `window.TZPStage` with `setEye(ex, ey, ez, source)`, `getEye()`, `setMode(mode)`, `getMode()` and `onChange(fn)` without replacing the Batch 1 methods.
 - Three.js `0.170.0` is imported dynamically from the pinned jsDelivr ESM URL `https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js`, only after a WebGL check on `<canvas id="stage-gl">`. It is not loaded when Flat 2D is on, under `prefers-reduced-motion: reduce`, or when `navigator.connection.saveData` is true.
-- Scene: background `0x0b0f19`, `FogExp2(0x070a12, 0.085)`, ambient `0x94a3b8` and an overhead key light; hairline rib loops at z = −1…−5, four corner convergence lines, a backplane dot matrix at z = −5, a soft indigo additive glow and a faint focal rim. Renderer: antialias, low-power, pixel ratio `min(devicePixelRatio, 2)`.
+- Scene: background `0x0b0f19`, `FogExp2(0x070a12, 0.085)`, ambient `0x94a3b8` and an overhead key light; hairline rib loops at z = −1…−5, four corner convergence lines, a backplane dot matrix at z = −5, a soft indigo additive glow and a faint focal rim. Renderer: antialias, low-power, pixel ratio `min(devicePixelRatio, 2)` (mobile capped at 1.25 since PR #5).
 - Fallback: import failure, missing WebGL or `webglcontextlost` removes the canvas, restores the CSS chamber and sets the status to `CSS DEPTH STAGE`, logging at most `console.debug`. `html[data-webgl="on"]` hides the CSS ribs while the WebGL chamber is shown.
 - Rendering is on demand: frames run only while the eye is easing or the stage is resized, and stop when settled, when the document is hidden, or in Flat 2D. Stacked layouts render once from the neutral eye.
 
@@ -164,7 +165,7 @@ camera.position.set(ex, ey, ez);
 camera.quaternion.identity(); // never rotate the camera
 ```
 
-Neutral eye `(0, 0, 3.0)`; `halfH = 1`, `halfW = aspect`; `near = 0.1`, `far = 50`. Clamps: `ez ∈ [1.6, 5.0]`, `ex ∈ ±0.6·halfW`, `ey ∈ ±0.6·halfH`. At the neutral eye the projection is symmetric; an offset eye makes `elements[8]` / `elements[9]` non-zero.
+Neutral eye `(0, 0, 3.0)`; `halfH = 1`, `halfW = aspect`; `near = 0.1`, `far = 50`. Clamps: `ez ∈ [1.6, 5.0]`, `ex ∈ ±0.6·halfW`, `ey ∈ ±0.6·halfH` (superseded by PR #5: `ez ∈ [2.4, 3.6]`, `ex ∈ ±0.95·max(halfW, 1)`, `ey ∈ ±0.90`). At the neutral eye the projection is symmetric; an offset eye makes `elements[8]` / `elements[9]` non-zero.
 
 DOM sync: `--eye-x = clamp(ex / halfW, -1, 1)`, `--eye-y = clamp(-ey / halfH, -1, 1)`, `--eye-z = ez / 3`. Stage `perspective-origin: calc(50% - var(--eye-x) * 6%) calc(50% - var(--eye-y) * 6%)`. Receding planes use the individual `translate` property with `--depth-shift` 6px, 12px and 18px for depths 1, 2 and 3; the Exhibit Bay at rest uses 6px. The active Z = 0 plane and a focused Exhibit Bay get no shift.
 
@@ -181,8 +182,8 @@ No gyroscope or device-orientation input is used anywhere.
 ## A2.4 Opt-in local eye tracking and privacy
 
 - The `Parallax · Eye-Track` pill is enabled and controls `#eye-popover` (`role="dialog"`, `aria-expanded`, `aria-controls`). The panel states: “Camera video stays 100% local in your browser — nothing is recorded, stored, or sent to any server.” and notes that the model is downloaded once from a public CDN while frames are processed on the device only. Status values: `Off`, `Loading model…`, `Tracking (Local)`, `Paused`, `Camera unavailable`. The pill badge reads `ON` while tracking and `PAUSED` while paused.
-- MediaPipe `@mediapipe/tasks-vision@1.5.0` (`vision_bundle.mjs`, its `wasm` directory) and `face_landmarker.task` are fetched only after `Enable Local Eye Tracking`. GPU delegate first, CPU fallback. Camera: 320×240 ideal, `facingMode: "user"`, no audio, attached to a detached muted `playsinline` video.
-- Landmarks → eye: iris centres 468/473 (fallback: eye-corner midpoints), mirrored `sx = 1 − mx`, exponential smoothing `α ≈ 0.25`, calibration after 15 stable frames (`sx0`, `my0`, `iod0`), `ez = 3.0 · iod0 / iodN`, gain 1.6. Face lost for more than 400 ms returns to neutral.
+- MediaPipe `@mediapipe/tasks-vision@1.5.0` (`vision_bundle.mjs`, its `wasm` directory) and `face_landmarker.task` (since PR #5: `blaze_face_short_range.tflite`) are fetched only after `Enable Local Eye Tracking`. GPU delegate first, CPU fallback. Camera: 320×240 ideal, `facingMode: "user"`, no audio, attached to a detached muted `playsinline` video.
+- Landmarks → eye: iris centres 468/473 (fallback: eye-corner midpoints), mirrored `sx = 1 − mx`, exponential smoothing `α ≈ 0.25` (removed in PR #5), calibration after 15 stable frames (`sx0`, `my0`, `iod0`), `ez = 3.0 · iod0 / iodN`, gain 1.6. Face lost for more than 400 ms returns to neutral.
 - Guardrails: tracks are stopped on `visibilitychange` to hidden (then `Paused` + `Resume`), after 60 s without interaction or face, on Flat 2D, on reduced motion, on `Stop Camera` and on `pagehide`. Nothing is written to storage. Failures show one of: “Camera access was not granted. The stage keeps using scroll and pointer parallax.”, “Eye tracking isn't available on this device or browser. The stage keeps using scroll and pointer parallax.”, “Eye tracking couldn't load. The stage keeps using scroll and pointer parallax.”
 
 ## A2.5 Batch 2 notes
@@ -215,9 +216,21 @@ No gyroscope or device-orientation input is used anywhere.
 ## A3.3 3D Off-Axis Demo
 
 - Files: `demo.html`, `assets/demo-stage.js`, `assets/demo.css`; reuses `site.js` (Flat 2D) and `eye-tracker.js`.
-- Scene: background `0x0b0f19`, `FogExp2(0x070a12, 0.06)`, glass outline at z = 0, wall ribs every 0.5 z with converging longitudinal lines, back wall grid and rings at z = −6, cube at −4.5, octahedron at −3.0, target rings at −1.8, near ring at +0.25. Pixel ratio capped at 2. Slow idle rotation of floating shapes only when motion is allowed and input has been idle for 2.5 s.
+- Scene: background `0x0b0f19`, `FogExp2(0x070a12, 0.06)`, glass outline at z = 0, wall ribs every 0.5 z with converging longitudinal lines, back wall grid and rings at z = −6, cube at −4.5, octahedron at −3.0, target rings at −1.8, near ring at +0.25. Pixel ratio capped at 2 (mobile 1.25 since PR #5). Slow idle rotation of floating shapes only when motion is allowed and input has been idle for 2.5 s.
 - Input: mouse position maps to `ex ∈ ±0.5·halfW`, `ey ∈ ±0.5`; touch drag maps the drag offset and eases back on release; camera tracking uses the shared tracker. No gyroscope.
 - `demo-stage.js` provides the `window.TZPStage` eye API (`setEye`, `getEye`, `setMode`, `getMode`, `getDebug`) for the tracker.
+
+---
+
+# Part A4 — Eye-tracking tuning (PR #5)
+
+JS-only; HTML and CSS are unchanged from PR #4.
+
+- **Tracker (`assets/eye-tracker.js`):** `FaceDetector` (`minDetectionConfidence 0.5`, `minSuppressionThreshold 0.3`, `runningMode: "VIDEO"`), model `blaze_face_short_range.tflite`. Keypoints `[0]` and `[1]` are the eyes; detections without two finite eye keypoints are ignored; with several faces the largest inter-eye distance wins. No per-detection smoothing. `XY_GAIN = 4.4`, `xSpan = max(halfW, 1)`, `Z_GAIN = 0.35`.
+- **Clamps (site and demo):** `ex ∈ ±0.95·max(halfW, 1)`, `ey ∈ ±0.90`, `ez ∈ [2.4, 3.6]`. Mobile eye gain 1.35 kept.
+- **Smoothing:** `TAU = 0.060` s in `stage-webgl.js` and `demo-stage.js`.
+- **Demo geometry:** `W = halfW`, `H = halfH`; `fit = min(1, halfW / 0.95)` scales target sizes and x/y positions.
+- **Performance:** pixel ratio cap 1.25 on mobile, 2 on desktop, re-applied on resize; dirty-checked `--eye-x/y/z` writes and demo readout text.
 
 ---
 

@@ -11,7 +11,7 @@
 
   var EZ0 = 3.0;
   var HALF_H = 1;
-  var TAU = 0.120; /* seconds */
+  var TAU = 0.060; /* seconds: single smoothing stage (tracker EMA removed in PR #5) */
   var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
   var fineMq = window.matchMedia("(pointer: fine)");
   var stackedMq = window.matchMedia("(max-width: 900px)");
@@ -75,18 +75,20 @@
   }
 
   /* ---------- DOM sync ---------- */
+  var lastVars = { x: null, y: null, z: null };
+  function writeVars(x, y, z) {
+    if (x !== lastVars.x) { root.style.setProperty("--eye-x", x); lastVars.x = x; }
+    if (y !== lastVars.y) { root.style.setProperty("--eye-y", y); lastVars.y = y; }
+    if (z !== lastVars.z) { root.style.setProperty("--eye-z", z); lastVars.z = z; }
+  }
   function syncDom() {
     if (mode === "flat" || isFlat() || reducedMq.matches) {
-      root.style.setProperty("--eye-x", "0");
-      root.style.setProperty("--eye-y", "0");
-      root.style.setProperty("--eye-z", "1");
+      writeVars("0", "0", "1");
       return;
     }
     var ex = clamp(current.x / halfW, -1, 1);
     var ey = clamp(-current.y / HALF_H, -1, 1);
-    root.style.setProperty("--eye-x", ex.toFixed(4));
-    root.style.setProperty("--eye-y", ey.toFixed(4));
-    root.style.setProperty("--eye-z", (current.z / EZ0).toFixed(4));
+    writeVars(ex.toFixed(4), ey.toFixed(4), (current.z / EZ0).toFixed(4));
   }
 
   /* ---------- Off-axis frustum ---------- */
@@ -191,8 +193,14 @@
     }
   }
 
+  function pixelRatioCap() {
+    var mobile = window.innerWidth <= 900 || window.matchMedia("(pointer: coarse)").matches;
+    return Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2);
+  }
+
   function resize() {
     if (!renderer) return;
+    renderer.setPixelRatio(pixelRatioCap());
     placeCanvas();
     var vs = viewSize();
     var w = vs.w, h = vs.h;
@@ -333,7 +341,7 @@
       if (!shouldUseWebGL() || !canvas) { webglState = "skipped"; retireCanvas(); statusText(); return; }
       THREE = mod;
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: "low-power" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(pixelRatioCap());
       placeCanvas();
       var vs0 = viewSize();
       halfW = vs0.w / vs0.h;
@@ -355,10 +363,12 @@
 
   /* ---------- Eye API ---------- */
   function clampEye(ex, ey, ez) {
+    var xLim = 0.95 * Math.max(halfW, 1.0);
+    var yLim = 0.90 * HALF_H;
     return {
-      x: clamp(ex, -0.6 * halfW, 0.6 * halfW),
-      y: clamp(ey, -0.6 * HALF_H, 0.6 * HALF_H),
-      z: clamp(ez, 1.6, 5.0)
+      x: clamp(ex, -xLim, xLim),
+      y: clamp(ey, -yLim, yLim),
+      z: clamp(ez, 2.4, 3.6)
     };
   }
 
