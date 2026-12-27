@@ -185,3 +185,21 @@ JavaScript-only change to `assets/demo-stage.js`; no HTML or CSS files changed.
 - Each solid is a `THREE.Group` holding a flat-shaded `MeshStandardMaterial` mesh and a `LineSegments` edge overlay (`EdgesGeometry`, scaled 1.004 to avoid z-fighting).
 - Scene lighting: ambient slate fill, a directional key light, a cyan rim light and a warm amber point light, so faces show distinct shading as the viewpoint moves.
 - The chamber walls, back-wall grid and back-wall reticle are unchanged. Foreground positions are limited so the rotated solids stay inside `0.85 · halfW` at 1280×800, 390×844 and 320×568.
+
+## Demo Tuning panel (PR #7)
+
+`demo.html` has a collapsible **Tuning** panel. It is hidden by default; click **Tune** in the demo controls to open it, and **Close**, **Tune** again or `Escape` to close it. On screens 900px wide or less the panel sits at the top (at most 44% of the viewport height, scrollable) while the controls stay at the bottom, so the middle of the chamber stays visible while you drag a slider.
+
+| Slider | Default | Range | What it does |
+| --- | --- | --- | --- |
+| `xyGain` | 4.4 | 1.0 – 12.0 | How strongly sideways and vertical head movement shifts the view. |
+| `zGain` | 0.35 | 0.0 – 1.5 | How strongly leaning closer or farther changes depth; `0` keeps depth at `ez0`. |
+| `headTurnBlend` | 0.0 | 0.0 – 1.5 | Adds head turning (yaw/pitch estimated from the detector's nose keypoint) to the X/Y shift. `0` is off. |
+| `maxRange` | 0.95 | 0.3 – 1.8 | Largest X/Y offset the demo allows, as a multiple of `max(halfW, 1)`. |
+| `smoothMs` | 60 | 10 – 200 | Smoothing time of the render loop, in milliseconds. |
+| `ez0` | 3.0 | 1.8 – 5.0 | Resting viewing distance. The depth clamp scales with it: `[max(1.2, 0.8·ez0), 1.2·ez0]`. |
+
+- Slider values are saved on the device in `localStorage` under `tzp-demo-tuning-v1` and restored on reload. **Reset Defaults** restores all six defaults and clears the saved values.
+- **Copy Settings** copies a JSON object with `tuning`, `calib` (the current calibration snapshot) and `viewport`, which you can paste back when reporting tuning. If the clipboard is unavailable, a selectable read-only text box shows the same JSON; **Show settings text** reveals it manually.
+- Changing sliders, copying or resetting never resets the camera calibration. When `maxRange` is above 1, the HUD readout still displays X/Y within ±1.
+- The main site (`index.html`, `blog.html`) is unchanged and keeps the PR #6 defaults.

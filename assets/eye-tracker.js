@@ -42,7 +42,10 @@
   var framesAnalysed = 0;
   var facesSeen = 0;
   var stableFrames = 0;
-  var calib = null; /* { iod0, sx0, my0 } in memory only */
+  var calib = null; /* { iod0, sx0, my0, yaw0, pitch0, vw, vh } in memory only */
+  /* Runtime tuning (PR #7). Defaults reproduce PR #6 exactly; only the demo Tuning panel changes them. */
+  var tuning = { xyGain: 4.4, zGain: 0.35, headTurnBlend: 0.0 };
+  var TUNING_RANGE = { xyGain: [1.0, 12.0], zGain: [0.0, 1.5], headTurnBlend: [0.0, 1.5] };
   var recalibrate = false;
   var session = 0; /* increments on every stop to cancel pending starts */
   var lastReadoutAt = 0;
@@ -588,7 +591,7 @@
       var kp = dets[di] && dets[di].keypoints;
       if (!kp || kp.length < 2 || !finitePoint(kp[0]) || !finitePoint(kp[1])) continue;
       var iodPxC = Math.hypot((kp[0].x - kp[1].x) * vw, (kp[0].y - kp[1].y) * vh);
-      if (!best || iodPxC > best.iodPx) best = { r: kp[0], l: kp[1], iodPx: iodPxC };
+      if (!best || iodPxC > best.iodPx) best = { r: kp[0], l: kp[1], nose: kp.length >= 3 ? kp[2] : null, iodPx: iodPxC };
     }
     if (!best) {
       stableFrames = 0;
@@ -619,7 +622,8 @@
     if (!calib || recalibrate) {
       stableFrames++;
       if (stableFrames >= 15) {
-        calib = { iod0: iodN, sx0: sx, my0: my };
+        var turn0 = headTurn(best, mx, my, vw, vh);
+        calib = { iod0: iodN, sx0: sx, my0: my, yaw0: turn0 ? turn0.yawM : null, pitch0: turn0 ? turn0.pitch : null, vw: vw, vh: vh };
         recalibrate = false;
         updateUi();
       }
@@ -627,18 +631,86 @@
     }
 
     /* Raw per-detection mapping: the only smoothing stage is the render loop (TAU 60 ms). */
-    var XY_GAIN = 4.4;
-    var Z_GAIN = 0.35;
     var hw = halfW();
     var xSpan = Math.max(hw, 1.0); /* portrait: scale horizontal travel by HALF_H = 1, not by the narrow halfW */
-    var ex = (sx - calib.sx0) * XY_GAIN * xSpan;
-    var ey = -(my - calib.my0) * XY_GAIN;
+    var ex = (sx - calib.sx0) * tuning.xyGain * xSpan;
+    var ey = -(my - calib.my0) * tuning.xyGain;
+    var turn = headTurn(best, mx, my, vw, vh);
+    if (turn && (calib.yaw0 === null || calib.yaw0 === undefined || calib.pitch0 === null || calib.pitch0 === undefined)) {
+      /* Nose was unavailable at calibration: take the baseline from the first tracked frame that has it. */
+      calib.yaw0 = turn.yawM;
+      calib.pitch0 = turn.pitch;
+    }
+    if (tuning.headTurnBlend > 0 && turn && calib.yaw0 !== null && calib.yaw0 !== undefined) {
+      var dyaw = clampT(turn.yawM - calib.yaw0, -0.8, 0.8);
+      var dpit = clampT(turn.pitch - calib.pitch0, -0.8, 0.8);
+      ex += tuning.headTurnBlend * (dyaw * calib.iod0) * tuning.xyGain * xSpan;
+      ey += tuning.headTurnBlend * (-dpit * calib.iod0) * tuning.xyGain;
+    }
     var ezRaw = ez0() * (calib.iod0 / iodN);
-    var ez = ez0() + (ezRaw - ez0()) * Z_GAIN;
+    var ez = ez0() + (ezRaw - ez0()) * tuning.zGain;
     if (!isFinite(ex) || !isFinite(ey) || !isFinite(ez)) return;
     var s2 = stageApi();
     if (s2 && typeof s2.setEye === "function") s2.setEye(ex, ey, ez, "eye");
   }
+
+  function clampT(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /* BlazeFace head turn from eyes [0], [1] and nose tip [2]. Roll-aligned and
+     aspect-corrected; offsets are in inter-eye-distance units. yawM is mirrored
+     like sx, so turning toward the viewer's right (mirrored) gives yawM > 0.
+     Returns null when the nose is missing or the eyes are too close. */
+  function headTurn(best, mx, my, vw, vh) {
+    var nose = best.nose;
+    if (!finitePoint(nose)) return null;
+    var aspect = vh / vw;
+    var r = best.r, l = best.l;
+    var ux = l.x - r.x, uy = (l.y - r.y) * aspect;
+    var uLen = Math.hypot(ux, uy);
+    if (!(uLen > 0.01)) return null;
+    ux /= uLen; uy /= uLen;
+    var vx = -uy, vy = ux;
+    if (vy < 0) { vx = -vx; vy = -vy; }
+    var nx = nose.x - mx, ny = (nose.y - my) * aspect;
+    var yawRaw = (nx * ux + ny * uy) / uLen;
+    var pitch = (nx * vx + ny * vy) / uLen;
+    var yawM = -yawRaw;
+    if (!isFinite(yawM) || !isFinite(pitch)) return null;
+    return { yawM: yawM, pitch: pitch };
+  }
+
+  function getTuning() {
+    return { xyGain: tuning.xyGain, zGain: tuning.zGain, headTurnBlend: tuning.headTurnBlend };
+  }
+  function setTuning(partial) {
+    if (partial && typeof partial === "object") {
+      Object.keys(TUNING_RANGE).forEach(function (k) {
+        var v = partial[k];
+        if (typeof v === "number" && isFinite(v)) tuning[k] = clampT(v, TUNING_RANGE[k][0], TUNING_RANGE[k][1]);
+      });
+    }
+    return getTuning();
+  }
+  function r4(v) { return typeof v === "number" && isFinite(v) ? Math.round(v * 1e4) / 1e4 : null; }
+  function getCalibration() {
+    if (!calib || recalibrate) return { ready: false, mx0: null, my0: null, iod0: null, yaw0: null, pitch0: null, video: null };
+    return {
+      ready: true,
+      mx0: r4(1 - calib.sx0),
+      my0: r4(calib.my0),
+      iod0: r4(calib.iod0),
+      yaw0: r4(calib.yaw0),
+      pitch0: r4(calib.pitch0),
+      video: calib.vw && calib.vh ? calib.vw + "x" + calib.vh : null
+    };
+  }
+
+  window.TZPEyeTracker = {
+    setTuning: setTuning,
+    getTuning: getTuning,
+    getCalibration: getCalibration,
+    defaults: Object.freeze({ xyGain: 4.4, zGain: 0.35, headTurnBlend: 0.0 })
+  };
 
   /* ---------- Wiring ---------- */
   function markActivity() { lastActivity = performance.now(); }

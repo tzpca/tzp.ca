@@ -11,10 +11,13 @@
   var canvas = document.getElementById("demo-gl");
   if (!main || !canvas) return;
 
-  var EZ0 = 3.0;
+  var EZ0 = 3.0; /* default resting distance; live value is tune.ez0 */
   var HALF_H = 1;
   var DEPTH = 6;
-  var TAU = 0.060; /* single smoothing stage (tracker EMA removed in PR #5) */
+  var TAU = 0.060; /* default smoothing; live value is tune.smoothMs / 1000 (single smoothing stage, tracker EMA removed in PR #5) */
+  /* Demo tuning (PR #7), changed only by the Tuning panel or window.TZPStage.setTuning. */
+  var tune = { maxRange: 0.95, smoothMs: 60, ez0: 3.0 };
+  var STAGE_TUNING_RANGE = { maxRange: [0.3, 1.8], smoothMs: [10, 200], ez0: [1.8, 5.0] };
   var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
   var fineMq = window.matchMedia("(pointer: fine)");
   var coarseMq = window.matchMedia("(pointer: coarse)");
@@ -213,8 +216,8 @@
     var y = clamp(-current.y / HALF_H, -1, 1);
     writeVar("--eye-x", x.toFixed(4));
     writeVar("--eye-y", y.toFixed(4));
-    writeVar("--eye-z", (current.z / EZ0).toFixed(4));
-    var txt = "(" + fmt(x) + ", " + fmt(y) + ", " + (current.z / EZ0).toFixed(2) + ")";
+    writeVar("--eye-z", (current.z / tune.ez0).toFixed(4));
+    var txt = "(" + fmt(x) + ", " + fmt(y) + ", " + (current.z / tune.ez0).toFixed(2) + ")";
     if (readout && readout.textContent !== txt) readout.textContent = txt;
   }
 
@@ -239,13 +242,13 @@
     var dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60;
     lastT = t;
     if (motionAllowed()) {
-      var k = 1 - Math.exp(-dt / TAU);
+      var k = 1 - Math.exp(-dt / (tune.smoothMs / 1000));
       current.x += (target.x - current.x) * k;
       current.y += (target.y - current.y) * k;
       current.z += (target.z - current.z) * k;
     } else {
-      current.x = 0; current.y = 0; current.z = EZ0;
-      target = { x: 0, y: 0, z: EZ0 };
+      current.x = 0; current.y = 0; current.z = tune.ez0;
+      target = { x: 0, y: 0, z: tune.ez0 };
     }
     if (settled()) { current.x = target.x; current.y = target.y; current.z = target.z; }
     var spinning = idleSpinAllowed();
@@ -341,18 +344,50 @@
     });
   }
 
+  function zLo() { return Math.max(1.2, tune.ez0 * 0.8); }
+  function zHi() { return tune.ez0 * 1.2; }
+
+  function getStageTuning() {
+    return { maxRange: tune.maxRange, smoothMs: tune.smoothMs, ez0: tune.ez0 };
+  }
+  function setStageTuning(partial) {
+    if (partial && typeof partial === "object") {
+      var ez0Changed = false;
+      Object.keys(STAGE_TUNING_RANGE).forEach(function (k) {
+        var v = partial[k];
+        if (typeof v !== "number" || !isFinite(v)) return;
+        v = clamp(v, STAGE_TUNING_RANGE[k][0], STAGE_TUNING_RANGE[k][1]);
+        if (k === "ez0" && v !== tune.ez0) ez0Changed = true;
+        tune[k] = v;
+      });
+      if (ez0Changed) {
+        if (mode !== "eye") target.z = tune.ez0;
+        target.z = clamp(target.z, zLo(), zHi());
+      }
+      if (partial.maxRange !== undefined) {
+        var xLim = tune.maxRange * Math.max(halfW, 1.0);
+        var yLim = tune.maxRange * (0.90 / 0.95);
+        target.x = clamp(target.x, -xLim, xLim);
+        target.y = clamp(target.y, -yLim, yLim);
+      }
+    }
+    requestRender();
+    updateReadout(true);
+    return getStageTuning();
+  }
+
   /* ---------- Eye API (shared with eye-tracker.js) ---------- */
   function setEye(ex, ey, ez, source) {
     if (!motionAllowed()) return;
     if (source === "pointer" && mode === "eye") return;
     var gain = source === "eye" && isMobileView() ? 1.35 : 1;
     var x = (Number(ex) || 0) * gain, y = (Number(ey) || 0) * gain;
-    var xLim = 0.95 * Math.max(halfW, 1.0);
-    var yLim = 0.90;
+    var xLim = tune.maxRange * Math.max(halfW, 1.0);
+    var yLim = tune.maxRange * (0.90 / 0.95);
     target = {
       x: clamp(x, -xLim, xLim),
       y: clamp(y, -yLim, yLim),
-      z: clamp(typeof ez === "number" ? ez : EZ0, 2.4, 3.6)
+      z: clamp(typeof ez === "number" ? ez : tune.ez0, zLo(), zHi())
     };
     lastInteraction = performance.now();
     requestRender();
@@ -360,7 +395,7 @@
   function setMode(m) {
     if (["scroll", "eye", "flat"].indexOf(m) === -1) return;
     mode = m;
-    if (m !== "eye") target = { x: 0, y: 0, z: EZ0 };
+    if (m !== "eye") target = { x: 0, y: 0, z: tune.ez0 };
     if (m === "eye") root.setAttribute("data-eye", "on"); else root.removeAttribute("data-eye");
     updateInputLabel();
     requestRender();
@@ -368,8 +403,10 @@
 
   window.TZPStage = Object.assign(window.TZPStage || {}, {
     setEye: setEye,
-    getEye: function () { return { ex: current.x, ey: current.y, ez: current.z, target: { ex: target.x, ey: target.y, ez: target.z }, halfW: halfW, halfH: HALF_H, ez0: EZ0 }; },
+    getEye: function () { return { ex: current.x, ey: current.y, ez: current.z, target: { ex: target.x, ey: target.y, ez: target.z }, halfW: halfW, halfH: HALF_H, ez0: tune.ez0 }; },
     setMode: setMode,
+    setTuning: setStageTuning,
+    getTuning: getStageTuning,
     getMode: function () { return mode; },
     getCamera: function () { return camera; },
     getWebGLState: function () { return webglState; },
@@ -394,9 +431,9 @@
     if (!fineMq.matches || mode === "eye" || !motionAllowed()) return;
     var nx = (e.clientX / window.innerWidth) * 2 - 1;
     var ny = (e.clientY / window.innerHeight) * 2 - 1;
-    setEye(nx * 0.5 * halfW, -ny * 0.5, EZ0, "pointer");
+    setEye(nx * 0.5 * halfW, -ny * 0.5, tune.ez0, "pointer");
   }
-  function onLeave() { if (mode !== "eye") setEye(0, 0, EZ0, "neutral"); }
+  function onLeave() { if (mode !== "eye") setEye(0, 0, tune.ez0, "neutral"); }
 
   var drag = null;
   function bindCanvasInput() {
@@ -410,7 +447,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       var dx = (e.clientX - drag.x) / window.innerWidth;
       var dy = (e.clientY - drag.y) / window.innerHeight;
-      setEye(clamp(dx * 2, -1, 1) * 0.5 * halfW, -clamp(dy * 2, -1, 1) * 0.5, EZ0, "pointer");
+      setEye(clamp(dx * 2, -1, 1) * 0.5 * halfW, -clamp(dy * 2, -1, 1) * 0.5, tune.ez0, "pointer");
     });
     function end(e) {
       if (!drag || (e && e.pointerId !== drag.id)) return;
@@ -432,7 +469,7 @@
     else requestRender();
   });
   function onModeChange() {
-    if (!motionAllowed()) { target = { x: 0, y: 0, z: EZ0 }; current = { x: 0, y: 0, z: EZ0 }; }
+    if (!motionAllowed()) { target = { x: 0, y: 0, z: tune.ez0 }; current = { x: 0, y: 0, z: tune.ez0 }; }
     root.classList.toggle("demo-static", !motionAllowed());
     updateInputLabel();
     requestRender();
@@ -440,12 +477,180 @@
   document.addEventListener("tzp:flat-change", onModeChange);
   if (reducedMq.addEventListener) reducedMq.addEventListener("change", onModeChange);
 
+  /* ---------- Tuning panel (PR #7) ---------- */
+  var TUNE_KEY = "tzp-demo-tuning-v1";
+  var TUNE_DEFAULTS = { xyGain: 4.4, zGain: 0.35, headTurnBlend: 0.0, maxRange: 0.95, smoothMs: 60, ez0: 3.0 };
+  var TUNE_RANGE = { xyGain: [1.0, 12.0], zGain: [0.0, 1.5], headTurnBlend: [0.0, 1.5], maxRange: [0.3, 1.8], smoothMs: [10, 200], ez0: [1.8, 5.0] };
+  var TUNE_DECIMALS = { xyGain: 1, zGain: 2, headTurnBlend: 2, maxRange: 2, smoothMs: 0, ez0: 1 };
+  var TRACKER_KEYS = ["xyGain", "zGain", "headTurnBlend"];
+  var STAGE_KEYS = ["maxRange", "smoothMs", "ez0"];
+  var tuneValues = {};
+  var tuneEdited = false;
+  Object.keys(TUNE_DEFAULTS).forEach(function (k) { tuneValues[k] = TUNE_DEFAULTS[k]; });
+
+  function trackerApi() { return window.TZPEyeTracker || null; }
+  function cleanTuneValue(k, v) {
+    if (typeof v !== "number" || !isFinite(v)) return TUNE_DEFAULTS[k];
+    return clamp(v, TUNE_RANGE[k][0], TUNE_RANGE[k][1]);
+  }
+  function loadStoredTuning() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(TUNE_KEY); } catch (e) { raw = null; }
+    if (!raw) return false;
+    var obj = null;
+    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+    if (!obj || typeof obj !== "object") return false;
+    Object.keys(TUNE_DEFAULTS).forEach(function (k) { tuneValues[k] = cleanTuneValue(k, obj[k]); });
+    return true;
+  }
+  function saveTuning() {
+    try { window.localStorage.setItem(TUNE_KEY, JSON.stringify(tuneValues)); } catch (e) { /* storage unavailable */ }
+  }
+  function pushTuning() {
+    var t = trackerApi();
+    if (t && typeof t.setTuning === "function") {
+      var a = {};
+      TRACKER_KEYS.forEach(function (k) { a[k] = tuneValues[k]; });
+      t.setTuning(a);
+    }
+    var b = {};
+    STAGE_KEYS.forEach(function (k) { b[k] = tuneValues[k]; });
+    setStageTuning(b);
+  }
+
+  function initTuningPanel() {
+    var panel = document.getElementById("demo-tune-panel");
+    var toggle = document.querySelector("[data-tune-toggle]");
+    if (!panel || !toggle) return;
+    var closeBtn = panel.querySelector("[data-tune-close]");
+    var copyBtn = panel.querySelector("[data-tune-copy]");
+    var resetBtn = panel.querySelector("[data-tune-reset]");
+    var showBtn = panel.querySelector("[data-tune-show-text]");
+    var statusEl = panel.querySelector("[data-tune-copy-status]");
+    var textEl = panel.querySelector("[data-tune-text]");
+    var inputs = {};
+    var outputs = {};
+    Object.keys(TUNE_DEFAULTS).forEach(function (k) {
+      inputs[k] = panel.querySelector('[data-tune="' + k + '"]');
+      outputs[k] = panel.querySelector('[data-tune-val="' + k + '"]');
+    });
+
+    function syncControls() {
+      Object.keys(TUNE_DEFAULTS).forEach(function (k) {
+        if (inputs[k]) inputs[k].value = String(tuneValues[k]);
+        if (outputs[k]) outputs[k].textContent = tuneValues[k].toFixed(TUNE_DECIMALS[k]);
+      });
+    }
+    function setOpen(open) {
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    toggle.addEventListener("click", function () { setOpen(panel.hidden); });
+    if (closeBtn) closeBtn.addEventListener("click", function () { setOpen(false); toggle.focus(); });
+    panel.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) { setOpen(false); toggle.focus(); }
+    });
+
+    Object.keys(TUNE_DEFAULTS).forEach(function (k) {
+      if (!inputs[k]) return;
+      inputs[k].addEventListener("input", function () {
+        tuneEdited = true;
+        tuneValues[k] = cleanTuneValue(k, parseFloat(inputs[k].value));
+        if (outputs[k]) outputs[k].textContent = tuneValues[k].toFixed(TUNE_DECIMALS[k]);
+        if (TRACKER_KEYS.indexOf(k) !== -1) {
+          var t = trackerApi();
+          var a = {};
+          a[k] = tuneValues[k];
+          if (t && typeof t.setTuning === "function") t.setTuning(a);
+        } else {
+          var b = {};
+          b[k] = tuneValues[k];
+          setStageTuning(b);
+        }
+        saveTuning();
+      });
+    });
+
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      tuneEdited = true;
+      Object.keys(TUNE_DEFAULTS).forEach(function (k) { tuneValues[k] = TUNE_DEFAULTS[k]; });
+      syncControls();
+      pushTuning();
+      try { window.localStorage.removeItem(TUNE_KEY); } catch (e) { /* storage unavailable */ }
+    });
+
+    var statusTimer = 0;
+    function setStatus(text, clearAfter) {
+      if (!statusEl) return;
+      if (statusTimer) { clearTimeout(statusTimer); statusTimer = 0; }
+      statusEl.textContent = text;
+      if (clearAfter) statusTimer = setTimeout(function () { statusEl.textContent = ""; statusTimer = 0; }, clearAfter);
+    }
+    function buildPayload() {
+      var t = trackerApi();
+      var tt = t && typeof t.getTuning === "function" ? t.getTuning() : { xyGain: TUNE_DEFAULTS.xyGain, zGain: TUNE_DEFAULTS.zGain, headTurnBlend: TUNE_DEFAULTS.headTurnBlend };
+      var st = getStageTuning();
+      var calibSnap = t && typeof t.getCalibration === "function" ? t.getCalibration() : { ready: false, mx0: null, my0: null, iod0: null, yaw0: null, pitch0: null, video: null };
+      var w = window.innerWidth, h = window.innerHeight;
+      return {
+        tuning: { xyGain: tt.xyGain, zGain: tt.zGain, headTurnBlend: tt.headTurnBlend, maxRange: st.maxRange, smoothMs: st.smoothMs, ez0: st.ez0 },
+        calib: calibSnap,
+        viewport: { w: w, h: h, dpr: window.devicePixelRatio || 1, orientation: h >= w ? "portrait" : "landscape" }
+      };
+    }
+    function showFallback() {
+      if (textEl) {
+        textEl.hidden = false;
+        if (showBtn) showBtn.setAttribute("aria-expanded", "true");
+        try { textEl.focus(); textEl.select(); textEl.setSelectionRange(0, 99999); } catch (e) { /* ignore */ }
+      }
+      setStatus("Copy failed \u2014 select and copy the text below.", 0);
+    }
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      var text = JSON.stringify(buildPayload(), null, 2);
+      if (textEl) textEl.value = text;
+      var clip = navigator.clipboard;
+      if (clip && typeof clip.writeText === "function") {
+        var pr;
+        try { pr = clip.writeText(text); } catch (e) { pr = null; }
+        if (pr && typeof pr.then === "function") {
+          pr.then(function () { setStatus("Copied!", 2000); }, function () { showFallback(); });
+        } else {
+          showFallback();
+        }
+      } else {
+        showFallback();
+      }
+    });
+    if (showBtn && textEl) showBtn.addEventListener("click", function () {
+      var show = textEl.hidden;
+      if (show) textEl.value = JSON.stringify(buildPayload(), null, 2);
+      textEl.hidden = !show;
+      showBtn.setAttribute("aria-expanded", show ? "true" : "false");
+    });
+
+    var hadStored = loadStoredTuning();
+    syncControls();
+    if (hadStored) {
+      pushTuning();
+      /* eye-tracker.js is a separate module and may initialise after this script
+         (its tuning starts at defaults), so re-apply until its hook exists. */
+      var tries = 0;
+      (function pushWhenTrackerReady() {
+        if (trackerApi()) { if (!tuneEdited) pushTuning(); return; }
+        if (++tries < 100) setTimeout(pushWhenTrackerReady, 20);
+      })();
+    }
+    setOpen(false);
+  }
+
   function init() {
     var s = size();
     halfW = s.w / s.h;
     root.classList.toggle("demo-static", !motionAllowed());
     updateInputLabel();
     updateReadout(true);
+    initTuningPanel();
     startWebGL();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
