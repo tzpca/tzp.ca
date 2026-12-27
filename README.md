@@ -159,7 +159,7 @@ On phones the camera and MediaPipe ran, but nothing moved, for four reasons:
 
 ### 3D Off-Axis Demo (`demo.html`)
 
-- `assets/demo-stage.js` builds a Three.js 0.170.0 grid chamber down to z = −6 with depth targets: a back-wall ring and grid, a wireframe cube at z = −4.5, a wireframe octahedron at z = −3.0, two target rings at z = −1.8, and a near ring slightly in front of the glass (z = +0.25). It uses the same off-axis frustum formula as the site.
+- `assets/demo-stage.js` builds a Three.js 0.170.0 grid chamber down to z = −6 with depth targets: a back-wall ring and grid, a lit faceted cube at z = −4.5, a lit faceted octahedron at z = −3.0, a lit amber cube and a lit cyan icosahedron in the foreground at z = −1.6, and a lit indigo octahedron slightly in front of the glass (z = +0.20). Each solid is a flat-shaded mesh with a crisp edge overlay, lit by ambient, key, rim and amber accent lights (PR #6). It uses the same off-axis frustum formula as the site.
 - The HUD shows the tracker status, the live `Eye (x, y, z)` readout, the input mode, frame counters, `Start Camera` / `Stop Camera` / `Recenter`, the privacy sentence with a “100% local in-browser” tag, and `← Back to Overview`.
 - Camera off: mouse movement (desktop) or touch drag (mobile) moves the viewpoint; releasing a drag eases back to neutral. Camera on: the same local eye tracker as the site, opt-in only. Flat 2D or reduced motion shows one static neutral view. If Three.js or WebGL is unavailable, a CSS fallback chamber is shown and the HUD stays usable.
 - Links: `3D Demo` in the header of `index.html`, `blog.html` and `demo.html` (marked `aria-current="page"` on the demo), and `Open 3D Demo →` in the Eye-Track panel.
@@ -175,3 +175,13 @@ JavaScript-only tuning; no HTML or CSS files changed.
 - **Stronger parallax.** Eye X/Y gain is 4.4 (was 3.2). On portrait screens horizontal travel is scaled by `max(halfW, 1)` instead of the narrow `halfW`. Eye limits are `±0.95 · max(halfW, 1)` horizontally and `±0.90` vertically, so `|--eye-x|` can reach 1 on portrait phones. The existing 1.35 mobile eye gain is kept. Camera-off mouse and touch gains are unchanged.
 - **Lighter model.** MediaPipe `FaceDetector` with BlazeFace short-range (`https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite`, about 230 KB, previously the 3.76 MB Face Landmarker) runs on the same pinned `@mediapipe/tasks-vision@1.5.0` bundle, still only after opt-in. Its two eye keypoints give the midpoint and inter-eye distance; when several faces are detected, the one with the largest inter-eye distance is used. GPU→CPU fallbacks (at startup and after repeated runtime errors), the inference throttle and the iOS `<video>` hardening are unchanged.
 - **Mobile rendering cost.** The WebGL pixel ratio is capped at 1.25 on mobile (viewport ≤ 900px or coarse pointer) and 2 on desktop, re-applied on resize. The site and demo only write `--eye-x/y/z` when the formatted value changes, and the demo HUD readout is only updated when its text changes.
+
+## Demo lit 3D shapes (PR #6)
+
+JavaScript-only change to `assets/demo-stage.js`; no HTML or CSS files changed.
+
+- The flat foreground circles are replaced by lit, faceted 3D solids: an amber cube (left) and a cyan icosahedron (right) at z = −1.6, each on a depth stalk, and an indigo octahedron at z = +0.20 in the lower-left, slightly in front of the glass.
+- The mid-chamber wireframe cube (z = −4.5) and octahedron (z = −3.0) become lit solids in the same style, keeping their positions, stalks and spin speeds.
+- Each solid is a `THREE.Group` holding a flat-shaded `MeshStandardMaterial` mesh and a `LineSegments` edge overlay (`EdgesGeometry`, scaled 1.004 to avoid z-fighting).
+- Scene lighting: ambient slate fill, a directional key light, a cyan rim light and a warm amber point light, so faces show distinct shading as the viewpoint moves.
+- The chamber walls, back-wall grid and back-wall reticle are unchanged. Foreground positions are limited so the rotated solids stay inside `0.85 · halfW` at 1280×800, 390×844 and 320×568.

@@ -71,6 +71,17 @@
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b0f19);
     scene.fog = new THREE.FogExp2(0x070a12, 0.06);
+    /* Architectural lighting so faceted solids show directional shading */
+    scene.add(new THREE.AmbientLight(0x94a3b8, 0.55));
+    var keyLight = new THREE.DirectionalLight(0xe2e8f0, 1.4);
+    keyLight.position.set(2.4, 3.2, 4.0);
+    scene.add(keyLight);
+    var rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    rimLight.position.set(-2.8, -1.6, 1.5);
+    scene.add(rimLight);
+    var accentLight = new THREE.PointLight(0xfbbf24, 0.45, 10);
+    accentLight.position.set(1.5, 1.4, -0.8);
+    scene.add(accentLight);
     spinners = [];
     var hw = halfW, hh = HALF_H;
     var W = hw, H = hh; /* walls meet the screen window at z = 0 */
@@ -121,38 +132,66 @@
       return line([[x, -H, z], [x, yTop, z]], color, 0.45);
     }
 
-    /* Wireframe cube on a depth stalk at z = -4.5 */
+    /* Lit faceted solid: shaded mesh plus a crisp edge overlay */
+    function solidShape(geometry, faceColor, emissiveColor, edgeColor, opacity) {
+      var group = new THREE.Group();
+      var mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+        color: faceColor,
+        emissive: emissiveColor,
+        emissiveIntensity: 0.32,
+        roughness: 0.36,
+        metalness: 0.2,
+        flatShading: true,
+        transparent: opacity < 1,
+        opacity: opacity
+      }));
+      var edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 1), new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.92 }));
+      edges.scale.setScalar(1.004);
+      group.add(mesh);
+      group.add(edges);
+      return group;
+    }
+
+    /* Mid-chamber lit cube on a depth stalk at z = -4.5 */
     var cubeX = -Math.min(0.55 * Math.min(hw, 1.2), 0.40 * hw) * fit;
-    var cube = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.42 * fit, 0.42 * fit, 0.42 * fit)), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+    var cube = solidShape(new THREE.BoxGeometry(0.42 * fit, 0.42 * fit, 0.42 * fit), 0x0c4a6e, 0x082f49, 0x38bdf8, 0.86);
     cube.position.set(cubeX, -0.25 * fit, -4.5);
+    cube.rotation.set(0.42, 0.55, 0.15);
     scene.add(cube);
     scene.add(stalk(cubeX, -0.46 * fit, -4.5, 0x38bdf8));
     spinners.push({ obj: cube, speed: 0.25 });
 
-    /* Wireframe octahedron on a stalk at z = -3.0 */
+    /* Mid-chamber lit octahedron on a stalk at z = -3.0 */
     var octX = Math.min(0.55 * Math.min(hw, 1.2), 0.46 * hw) * fit;
-    var oct = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.30 * fit)), new THREE.LineBasicMaterial({ color: 0x34d399 }));
+    var oct = solidShape(new THREE.OctahedronGeometry(0.30 * fit), 0x065f46, 0x022c22, 0x34d399, 0.86);
     oct.position.set(octX, -0.20 * fit, -3.0);
+    oct.rotation.set(-0.38, 0.50, 0.22);
     scene.add(oct);
     scene.add(stalk(octX, -0.5 * fit, -3.0, 0x34d399));
     spinners.push({ obj: oct, speed: -0.35 });
 
-    /* Floating target rings at z = -1.8, left and right */
-    [-1, 1].forEach(function (side) {
-      var tx = side * 0.62 * Math.min(hw * 1.1, 1.3) * fit;
-      var t = new THREE.Mesh(new THREE.TorusGeometry(0.17 * fit, 0.012 * fit, 8, 48), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-      t.position.set(tx, 0.38 * fit, -1.8);
-      scene.add(t);
-      var inner = new THREE.Mesh(new THREE.TorusGeometry(0.07 * fit, 0.008 * fit, 8, 32), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.7 }));
-      inner.position.set(tx, 0.38 * fit, -1.8);
-      scene.add(inner);
-    });
+    /* Foreground lit solids at z = -1.6, left (cube) and right (icosahedron) */
+    var tx = Math.min(0.62 * Math.min(hw * 1.1, 1.3) * fit, 0.54 * hw);
+    var fgLeft = solidShape(new THREE.BoxGeometry(0.24 * fit, 0.24 * fit, 0.24 * fit), 0x92400e, 0x451a03, 0xfbbf24, 0.96);
+    fgLeft.position.set(-tx, 0.36 * fit, -1.6);
+    fgLeft.rotation.set(0.52, 0.68, 0.22);
+    scene.add(fgLeft);
+    scene.add(stalk(-tx, 0.36 * fit - 0.14 * fit, -1.6, 0xfbbf24));
+    spinners.push({ obj: fgLeft, speed: 0.22 });
 
-    /* Near-glass ring slightly in front of the glass, near the lower-left corner */
-    var near = new THREE.Mesh(new THREE.TorusGeometry(0.20 * fit, 0.014 * fit, 8, 64), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
-    near.position.set(-hw * 0.72, -0.62 * fit, 0.25);
+    var fgRight = solidShape(new THREE.IcosahedronGeometry(0.16 * fit, 0), 0x0e7490, 0x083344, 0x38bdf8, 0.96);
+    fgRight.position.set(tx, 0.36 * fit, -1.6);
+    fgRight.rotation.set(0.45, -0.60, 0.18);
+    scene.add(fgRight);
+    scene.add(stalk(tx, 0.36 * fit - 0.16 * fit, -1.6, 0x38bdf8));
+    spinners.push({ obj: fgRight, speed: -0.26 });
+
+    /* Near-glass lit octahedron slightly in front of the glass, lower-left */
+    var near = solidShape(new THREE.OctahedronGeometry(0.15 * fit, 0), 0x3730a3, 0x1e1b4b, 0x818cf8, 0.96);
+    near.position.set(-Math.min(hw * 0.56, 0.62 * fit), -0.56 * fit, 0.20);
+    near.rotation.set(0.48, 0.62, 0.25);
     scene.add(near);
-    spinners.push({ obj: near, speed: 0.15, axis: "z" });
+    spinners.push({ obj: near, speed: 0.20 });
 
     camera = new THREE.PerspectiveCamera();
   }
