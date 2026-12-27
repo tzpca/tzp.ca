@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="TZP.ca Architectural Brand Mark">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#101522"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="frame-outer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b2336"/>
+      <stop offset="100%" stop-color="#111622"/>
+    </linearGradient>
+    <linearGradient id="frame-mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141a28"/>
+      <stop offset="100%" stop-color="#0d111c"/>
+    </linearGradient>
+    <linearGradient id="frame-deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0e1320"/>
+      <stop offset="100%" stop-color="#080b13"/>
+    </linearGradient>
+    <linearGradient id="top-specular" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="overhead-wash" cx="50%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#33415c" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#0b0f19" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#070a12" stop-opacity="0.45"/>
+    </radialGradient>
+    <radialGradient id="focal-pip" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Base Rounded Tile -->
+  <rect x="0" y="0" width="512" height="512" rx="96" fill="url(#bg-grad)"/>
+  <rect x="0" y="0" width="512" height="512" rx="96" fill="url(#overhead-wash)"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="94.5" fill="none" stroke="#232c40" stroke-width="3"/>
+
+  <!-- Outer Aperture Frame (Z = 0) -->
+  <rect x="76" y="76" width="360" height="360" rx="28" fill="url(#frame-outer)" stroke="#384563" stroke-width="2"/>
+  <!-- Top 1px specular highlight on Z=0 aperture -->
+  <line x1="104" y1="77" x2="408" y2="77" stroke="url(#top-specular)" stroke-width="2"/>
+
+  <!-- Perspective Chamber Ribs converging toward center (256, 256) -->
+  <g stroke="#253047" stroke-width="1.5" stroke-linecap="round">
+    <line x1="88" y1="88" x2="188" y2="188"/>
+    <line x1="424" y1="88" x2="324" y2="188"/>
+    <line x1="88" y1="424" x2="188" y2="324"/>
+    <line x1="424" y1="424" x2="324" y2="324"/>
+  </g>
+
+  <!-- Mid Depth Plane (Z = -1) -->
+  <rect x="128" y="128" width="256" height="256" rx="18" fill="url(#frame-mid)" stroke="#2a354d" stroke-width="1.75"/>
+  <line x1="146" y1="129" x2="366" y2="129" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1.25"/>
+
+  <!-- Deep Depth Plane (Z = -2) -->
+  <rect x="176" y="176" width="160" height="160" rx="12" fill="url(#frame-deep)" stroke="#222b3f" stroke-width="1.5"/>
+
+  <!-- Architectural Monogram / Portal Structure: Crisp geometric 'T' lintel + 'Z' diagonal plane -->
+  <g fill="none" stroke-linecap="square" stroke-linejoin="miter">
+    <!-- Vertical Pier (T stem) -->
+    <path d="M256 211 L256 308" stroke="#cbd5e1" stroke-width="10"/>
+    <!-- Top Architectural Lintel (T) -->
+    <path d="M196 206 L316 206" stroke="#f1f5f9" stroke-width="10"/>
+    <!-- Subtle Recessed Diagonal Depth Strut (Z plane cue) -->
+    <path d="M214 298 L298 214" stroke="#818cf8" stroke-width="3.5" stroke-opacity="0.85"/>
+    <!-- Quiet Horizon Footing -->
+    <path d="M214 306 L298 306" stroke="#475569" stroke-width="3"/>
+  </g>
+
+  <!-- Single Restrained Focal Point at Vanishing Center -->
+  <circle cx="256" cy="256" r="22" fill="url(#focal-pip)"/>
+  <circle cx="256" cy="256" r="5" fill="#818cf8"/>
+  <circle cx="256" cy="256" r="2" fill="#f1f5f9"/>
+
+  <!-- Minimalist Corner Registration Ticks on Outer Aperture -->
+  <g stroke="#4b5a78" stroke-width="2" fill="none">
+    <path d="M56 84 L56 56 L84 56"/>
+    <path d="M428 56 L456 56 L456 84"/>
+    <path d="M56 428 L56 456 L84 456"/>
+    <path d="M428 456 L456 456 L456 428"/>
+  </g>
+</svg>

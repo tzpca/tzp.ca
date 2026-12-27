@@ -14,6 +14,10 @@
   var SITE_REPO = "tzp.ca";
 
   var grid = document.getElementById("projects-grid");
+  var directory = document.getElementById("projects-directory");
+  var HSK_RE = /hsk|汉语水平考试/i;
+  var HSK_RE_G = /hsk|汉语水平考试/ig;
+  var curatedRepos = {}; /* lower-case repo names from the curated fallback list */
   var fallbackProjects = null; /* normalized fallback list, file order */
   var renderedSignature = null;
 
@@ -49,6 +53,32 @@
       });
     });
     return out;
+  }
+
+  /* ---- HSK display guard ----
+     Visible/accessible text must never contain "HSK" or "汉语水平考试". Curated entries keep
+     their curated text; discovered entries drop a matching description and have the token
+     removed from a matching title. */
+
+  function cleanTitle(title, repo) {
+    if (!HSK_RE.test(title)) return title;
+    if (lower(repo) === "hsk4-chinese-lessons") return "Chinese Practice Lessons";
+    var cleaned = String(title).replace(HSK_RE_G, " ").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+    return cleaned || "Project";
+  }
+
+  function guardDiscovered(p) {
+    p.title = cleanTitle(p.title, p.repo);
+    if (HSK_RE.test(p.description)) p.description = "";
+    if (p.language && HSK_RE.test(p.language)) p.language = null;
+    return p;
+  }
+
+  function guardCurated(p) {
+    /* Defensive only: curated copy is approved and does not contain the token. */
+    if (HSK_RE.test(p.title)) p.title = cleanTitle(p.title, p.repo);
+    if (HSK_RE.test(p.description)) p.description = "";
+    return p;
   }
 
   /* ---- Merge ---- */
@@ -97,7 +127,7 @@
         if (S.isNonEmptyString(api.pushed_at)) entry.pushedAt = api.pushed_at;
         if (S.isNonEmptyString(api.language)) entry.language = api.language;
       }
-      result.push(entry);
+      result.push(guardCurated(entry));
     });
 
     var known = {};
@@ -112,7 +142,7 @@
       if (lower(name) === SITE_REPO) return;
       if (r.fork === true || r.archived === true || r.private === true) return;
       known[lower(name)] = true;
-      extra.push(discoveredProject(r));
+      extra.push(guardDiscovered(discoveredProject(r)));
     });
     extra.sort(function (a, b) {
       var ta = S.parseTime(a.pushedAt);
@@ -130,40 +160,46 @@
     var t = S.parseTime(pushedAt);
     if (isNaN(t)) return null;
     var active = now - t <= ACTIVE_WINDOW_MS;
-    return el("span", "badge " + (active ? "badge-active" : "badge-quiet"), active ? "Active" : "Quiet");
+    var badge = el("span", "badge " + (active ? "badge-active" : "badge-quiet"));
+    var pip = el("span", "pip");
+    pip.setAttribute("aria-hidden", "true");
+    badge.append(pip, document.createTextNode(active ? "Active" : "Quiet"));
+    return badge;
   }
 
   function cardLink(label, href, title) {
-    var a = el("a", null, label);
+    var a = el("a", null, label + " ");
+    var arrow = el("span", "arrow", "↗");
+    arrow.setAttribute("aria-hidden", "true");
+    a.appendChild(arrow);
     a.setAttribute("href", href);
     a.setAttribute("rel", "noopener noreferrer");
     a.setAttribute("aria-label", label + ": " + title);
     return a;
   }
 
-  function projectCard(p, now) {
+  function projectCard(p, now, headingTag) {
     var card = el("article", "project-card");
     var head = el("div", "card-head");
-    head.appendChild(el("h3", null, p.title));
     var badge = activityBadge(p.pushedAt, now);
-    if (badge) head.appendChild(badge);
+    head.appendChild(badge || el("span"));
+    if (p.language) head.appendChild(el("span", "lang-pill", p.language));
     card.appendChild(head);
+
+    card.appendChild(el(headingTag || "h3", null, p.title));
 
     if (S.isNonEmptyString(p.description)) {
       card.appendChild(el("p", "card-desc", p.description));
     }
 
     var dateLabel = S.formatDate(p.pushedAt);
-    if (dateLabel || p.language) {
+    if (dateLabel) {
       var meta = el("p", "card-meta");
-      if (dateLabel) {
-        var updated = el("span", "meta-updated", "Updated ");
-        var time = el("time", null, dateLabel);
-        time.setAttribute("datetime", p.pushedAt);
-        updated.appendChild(time);
-        meta.appendChild(updated);
-      }
-      if (p.language) meta.appendChild(el("span", "lang-pill", p.language));
+      var updated = el("span", "meta-updated", "Updated ");
+      var time = el("time", null, dateLabel);
+      time.setAttribute("datetime", p.pushedAt);
+      updated.appendChild(time);
+      meta.appendChild(updated);
       card.appendChild(meta);
     }
 
@@ -181,12 +217,26 @@
   }
 
   function renderProjects(list) {
-    if (!grid) return;
     var sig = signature(list);
     if (sig === renderedSignature) return;
     var now = Date.now();
-    grid.replaceChildren.apply(grid, list.map(function (p) { return projectCard(p, now); }));
+    if (grid) {
+      /* Overview: curated entries only, in file order. */
+      var curated = list.filter(function (p) { return curatedRepos[lower(p.repo)]; });
+      grid.replaceChildren.apply(grid, curated.map(function (p) { return projectCard(p, now, "h3"); }));
+    }
+    if (directory) {
+      /* Projects Directory: every merged public repository. */
+      directory.replaceChildren.apply(directory, list.map(function (p) { return projectCard(p, now, "h3"); }));
+    }
     renderedSignature = sig;
+  }
+
+  function setSyncLabel(live) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-sync-label]"), function (n) {
+      n.textContent = live ? "SYNCED WITH GITHUB" : "SAVED PROJECT DATA";
+      n.setAttribute("data-sync-state", live ? "live" : "saved");
+    });
   }
 
   /* ---- Cache ---- */
@@ -224,6 +274,7 @@
     if (!fallbackProjects) return;
     renderProjects(merge(fallbackProjects, repos));
     S.setSyncStatus(fetchedAt);
+    setSyncLabel(true);
   }
 
   function syncLive() {
@@ -244,20 +295,28 @@
       applyLive(stored ? stored.repos : repos, fetchedAt);
     }, function (err) {
       debug("GitHub sync unavailable; showing fallback project data.", err && err.message);
+      setSyncLabel(false);
     }).catch(function (err) {
       debug("GitHub sync failed; showing fallback project data.", err && err.message);
+      setSyncLabel(false);
     });
   }
 
   function loadProjects() {
     return S.fetchJson("data/projects.json").then(function (data) {
       fallbackProjects = normalizeFallback(data);
+      curatedRepos = {};
+      fallbackProjects.forEach(function (p) { curatedRepos[lower(p.repo)] = true; });
+      setSyncLabel(false);
       renderProjects(fallbackProjects.filter(function (p) { return !p.hidden; }));
       if (data && S.isNonEmptyString(data.syncedAt)) S.setSyncStatus(data.syncedAt);
     }, function (err) {
       debug("Fallback project data unavailable; keeping static cards.", err && err.message);
       /* Keep the static HTML. Use the static cards' data as the merge base. */
       fallbackProjects = staticProjects();
+      curatedRepos = {};
+      fallbackProjects.forEach(function (p) { curatedRepos[lower(p.repo)] = true; });
+      setSyncLabel(false);
     }).then(syncLive);
   }
 
@@ -267,8 +326,8 @@
       var links = card.querySelectorAll(".card-links a");
       var live = null, repo = null;
       Array.prototype.forEach.call(links, function (a) {
-        if (a.textContent.trim() === "Live Site") live = a.getAttribute("href");
-        if (a.textContent.trim() === "GitHub Repo") repo = a.getAttribute("href");
+        if ((a.getAttribute("aria-label") || "").indexOf("Live Site") === 0) live = a.getAttribute("href");
+        if ((a.getAttribute("aria-label") || "").indexOf("GitHub Repo") === 0) repo = a.getAttribute("href");
       });
       var name = repo ? repo.split("/").pop() : "";
       var time = card.querySelector(".card-meta time");
@@ -294,17 +353,22 @@
     var host = document.getElementById("blog-preview");
     if (!host) return;
     var more = el("p", "more-link");
-    var moreLink = el("a", null, "View all posts →");
+    var moreLink = el("a", null, "Open Full Blog ");
+    var arrow = el("span", null, "→");
+    arrow.setAttribute("aria-hidden", "true");
+    moreLink.appendChild(arrow);
     moreLink.setAttribute("href", "blog.html");
     more.appendChild(moreLink);
 
     if (!posts.length) {
-      host.replaceChildren(el("p", "empty-state", EMPTY_POSTS), more);
+      host.replaceChildren(el("p", "empty-state", EMPTY_POSTS));
       return;
     }
     var list = el("ul", "post-list");
     posts.slice(0, 3).forEach(function (p) { list.appendChild(S.postItem(p, "h3")); });
-    host.replaceChildren(list, more);
+    host.replaceChildren(list);
+    var link = host.parentNode && host.parentNode.querySelector(".more-link");
+    if (link) link.replaceChildren.apply(link, Array.prototype.slice.call(more.childNodes));
   }
 
   function loadBlogPreview() {

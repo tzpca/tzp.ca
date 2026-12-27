@@ -3,88 +3,263 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0f19">
   <meta name="description" content="A live hub for the projects, tools, and experiments we're building in the open.">
   <title>TZP.ca Inc.</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='15' font-weight='700' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="assets/tzp-brand-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
   <script src="assets/site.js" defer></script>
   <script src="assets/projects.js" defer></script>
+  <script type="module" src="assets/depth-stack.js"></script>
+  <script type="module" src="assets/exhibit-bay.js"></script>
 </head>
-<body>
+<body class="page-stage">
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="aperture">
+    <svg class="aperture-brackets" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M0 4 V0 H4" vector-effect="non-scaling-stroke"/>
+      <path d="M96 0 H100 V4" vector-effect="non-scaling-stroke"/>
+      <path d="M100 96 V100 H96" vector-effect="non-scaling-stroke"/>
+      <path d="M4 100 H0 V96" vector-effect="non-scaling-stroke"/>
+    </svg>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">TZP.ca</a>
-      <nav aria-label="Primary">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="TZP.ca Inc.">
+        <img class="brand-mark" src="assets/tzp-brand-mark.svg" alt="" width="32" height="32">
+        <span class="brand-name" aria-hidden="true">TZP.ca</span>
+        <span class="brand-inc" aria-hidden="true">INC.</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
         <ul class="nav-list">
-          <li><a href="index.html#projects">Projects</a></li>
-          <li><a href="blog.html">Blog</a></li>
-          <li><a href="https://github.com/tzpca" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="index.html#overview" data-nav="overview">Overview</a></li>
+          <li><a href="index.html#projects" data-nav="projects">Projects</a></li>
+          <li><a href="index.html#build-log" data-nav="build-log">Build Log</a></li>
+          <li><a href="index.html#exhibit" data-nav="exhibit">Architecture</a></li>
+          <li><a href="https://github.com/tzpca" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a></li>
         </ul>
       </nav>
+      <div class="header-controls">
+        <button type="button" class="pill pill-eye" aria-disabled="true" title="Local eye tracking arrives in the next update">
+          <svg class="eye-glyph" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          <span class="pill-label">Parallax · Eye-Track</span>
+          <span class="opt-badge">OPT-IN</span>
+        </button>
+        <button type="button" class="pill pill-flat" data-flat-toggle aria-pressed="false">Flat 2D</button>
+      </div>
     </div>
   </header>
 
-  <main id="main" class="container" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">TZP.ca Inc.</h1>
-      <p class="subtitle">IT Infrastructure, Cloud &amp; Operations Consulting — Oakville, Ontario, Canada</p>
-      <p class="intro">A live hub for the projects, tools, and experiments we're building in the open.</p>
-    </section>
+    <main id="main" tabindex="-1">
+      <div class="stage">
+        <div class="css-chamber" aria-hidden="true">
+          <span class="rib rib-1"></span><span class="rib rib-2"></span><span class="rib rib-3"></span><span class="rib rib-4"></span>
+          <span class="chamber-dots"></span>
+        </div>
 
-    <section id="projects" class="section" aria-labelledby="projects-heading">
-      <h2 id="projects-heading">Projects</h2>
-      <p class="section-intro">Public repositories and live sites under tzpca, updated with recent GitHub activity.</p>
-      <div id="projects-grid" class="projects-grid">
-        <article class="project-card">
-          <div class="card-head">
-            <h3>Chinese Practice Lessons</h3>
-            <span class="badge badge-active">Active</span>
-          </div>
-          <p class="card-desc">Interactive Mandarin Chinese lessons with vocabulary cards, stroke-order writing practice, flashcards, pinyin toggle, and clickable word popovers across multiple levels.</p>
-          <p class="card-meta">
-            <span class="meta-updated">Updated <time datetime="2026-12-24T16:21:41Z">Dec 24, 2026</time></span>
-            <span class="lang-pill">JavaScript</span>
-          </p>
-          <p class="card-links">
-            <a href="https://tzpca.github.io/hsk4-chinese-lessons/" rel="noopener noreferrer" aria-label="Live Site: Chinese Practice Lessons">Live Site</a>
-            <a href="https://github.com/tzpca/hsk4-chinese-lessons" rel="noopener noreferrer" aria-label="GitHub Repo: Chinese Practice Lessons">GitHub Repo</a>
-          </p>
-        </article>
-        <article class="project-card">
-          <div class="card-head">
-            <h3>Oakville Ravine Listings</h3>
-            <span class="badge badge-active">Active</span>
-          </div>
-          <p class="card-desc">Tracker for detached home listings backing onto ravines and creeks in the Oakville area.</p>
-          <p class="card-meta">
-            <span class="meta-updated">Updated <time datetime="2026-12-21T01:41:08Z">Dec 21, 2026</time></span>
-            <span class="lang-pill">HTML</span>
-          </p>
-          <p class="card-links">
-            <a href="https://tzpca.github.io/oakville-ravine-listings/" rel="noopener noreferrer" aria-label="Live Site: Oakville Ravine Listings">Live Site</a>
-            <a href="https://github.com/tzpca/oakville-ravine-listings" rel="noopener noreferrer" aria-label="GitHub Repo: Oakville Ravine Listings">GitHub Repo</a>
-          </p>
-        </article>
-      </div>
-    </section>
+        <nav class="z-ruler" aria-label="Z-depth ruler">
+          <ol class="z-ruler-list">
+            <li><button type="button" class="z-tick" data-goto="0" aria-label="Overview"><span class="z-tick-bar" aria-hidden="true"></span><span class="z-tick-label">0</span></button></li>
+            <li><button type="button" class="z-tick" data-goto="1" aria-label="Build Log"><span class="z-tick-bar" aria-hidden="true"></span><span class="z-tick-label">-1</span></button></li>
+            <li><button type="button" class="z-tick" data-goto="2" aria-label="Projects Directory"><span class="z-tick-bar" aria-hidden="true"></span><span class="z-tick-label">-2</span></button></li>
+            <li><button type="button" class="z-tick" data-goto="3" aria-label="Architecture"><span class="z-tick-bar" aria-hidden="true"></span><span class="z-tick-label">-3</span></button></li>
+          </ol>
+        </nav>
 
-    <section id="blog" class="section" aria-labelledby="blog-heading">
-      <h2 id="blog-heading">Blog</h2>
-      <p class="section-intro">Notes from the project manager, covering key build milestones and research with sources.</p>
-      <div id="blog-preview">
-        <p class="empty-state">No posts published yet. Check back soon for build logs and research notes.</p>
-        <p class="more-link"><a href="blog.html">View all posts →</a></p>
+        <ol class="depth-stack" id="depth-stack">
+          <li class="plane" data-plane="overview" data-index="0">
+            <div class="plane-bar">
+              <button type="button" class="plane-handle" data-goto="0" aria-label="Bring Overview to the front">
+                <span class="plane-z">Z = 0.00 · FOCAL PLANE</span>
+              </button>
+              <span class="plane-tag">OAKVILLE, ONTARIO · CANADA</span>
+            </div>
+            <article class="plane-body" id="overview" aria-labelledby="hero-title">
+              <div class="plane-scroll">
+                <h1 id="hero-title" tabindex="-1">TZP.ca Inc.</h1>
+                <p class="subtitle">IT Infrastructure, Cloud &amp; Operations Consulting — Oakville, Ontario, Canada</p>
+                <p class="intro">A live hub for the projects, tools, and experiments we're building in the open.</p>
+
+                <section class="repo-section" aria-labelledby="overview-repos-label">
+                  <div class="section-label-row">
+                    <h2 id="overview-repos-label" class="mono-label">01 / ACTIVE PUBLIC REPOSITORIES (TZPCA)</h2>
+                    <span class="mono-label sync-label" data-sync-label>SYNCED WITH GITHUB</span>
+                  </div>
+                  <div id="projects-grid" class="projects-grid">
+                    <article class="project-card">
+                      <div class="card-head">
+                        <span class="badge badge-active"><span class="pip" aria-hidden="true"></span>Active</span>
+                        <span class="lang-pill">JavaScript</span>
+                      </div>
+                      <h3>Chinese Practice Lessons</h3>
+                      <p class="card-desc">Interactive Mandarin Chinese lessons with vocabulary cards, stroke-order writing practice, flashcards, pinyin toggle, and clickable word popovers across multiple levels.</p>
+                      <p class="card-meta"><span class="meta-updated">Updated <time datetime="2026-12-24T16:21:41Z">Dec 24, 2026</time></span></p>
+                      <p class="card-links">
+                        <a href="https://tzpca.github.io/hsk4-chinese-lessons/" rel="noopener noreferrer" aria-label="Live Site: Chinese Practice Lessons">Live Site <span class="arrow" aria-hidden="true">↗</span></a>
+                        <a href="https://github.com/tzpca/hsk4-chinese-lessons" rel="noopener noreferrer" aria-label="GitHub Repo: Chinese Practice Lessons">GitHub Repo <span class="arrow" aria-hidden="true">↗</span></a>
+                      </p>
+                    </article>
+                    <article class="project-card">
+                      <div class="card-head">
+                        <span class="badge badge-active"><span class="pip" aria-hidden="true"></span>Active</span>
+                        <span class="lang-pill">HTML</span>
+                      </div>
+                      <h3>Oakville Ravine Listings</h3>
+                      <p class="card-desc">Tracker for detached home listings backing onto ravines and creeks in the Oakville area.</p>
+                      <p class="card-meta"><span class="meta-updated">Updated <time datetime="2026-12-21T01:41:08Z">Dec 21, 2026</time></span></p>
+                      <p class="card-links">
+                        <a href="https://tzpca.github.io/oakville-ravine-listings/" rel="noopener noreferrer" aria-label="Live Site: Oakville Ravine Listings">Live Site <span class="arrow" aria-hidden="true">↗</span></a>
+                        <a href="https://github.com/tzpca/oakville-ravine-listings" rel="noopener noreferrer" aria-label="GitHub Repo: Oakville Ravine Listings">GitHub Repo <span class="arrow" aria-hidden="true">↗</span></a>
+                      </p>
+                    </article>
+                  </div>
+                </section>
+
+                <div class="plane-actions">
+                  <a class="btn btn-primary" href="#build-log" data-goto="1">Step into Build Log Stack <span aria-hidden="true">↓</span></a>
+                  <a class="btn" href="#projects" data-goto="2">View All Projects <span aria-hidden="true">→</span></a>
+                  <span class="plane-note mono-label">FLUSH READING PLANE · 0° SKEW</span>
+                </div>
+              </div>
+            </article>
+          </li>
+
+          <li class="plane" data-plane="build-log" data-index="1">
+            <div class="plane-bar">
+              <button type="button" class="plane-handle" data-goto="1" aria-label="Bring Build Log to the front">
+                <span class="plane-z">Z = -1.00 · BUILD LOG</span>
+              </button>
+            </div>
+            <article class="plane-body" id="build-log" aria-labelledby="blog-heading">
+              <div class="plane-scroll">
+                <h2 id="blog-heading" tabindex="-1">Blog</h2>
+                <p class="section-intro">Notes from the project manager, covering key build milestones and research with sources.</p>
+                <div id="blog-preview">
+                  <p class="empty-state">No posts published yet. Check back soon for build logs and research notes.</p>
+                </div>
+                <p class="more-link"><a href="blog.html">Open Full Blog <span aria-hidden="true">→</span></a></p>
+              </div>
+            </article>
+          </li>
+
+          <li class="plane" data-plane="projects" data-index="2">
+            <div class="plane-bar">
+              <button type="button" class="plane-handle" data-goto="2" aria-label="Bring Projects Directory to the front">
+                <span class="plane-z">Z = -2.00 · PROJECTS DIRECTORY</span>
+              </button>
+            </div>
+            <article class="plane-body" id="projects" aria-labelledby="projects-heading">
+              <div class="plane-scroll">
+                <h2 id="projects-heading" tabindex="-1">Projects</h2>
+                <p class="section-intro">Public repositories and live sites under tzpca, updated with recent GitHub activity.</p>
+                <div class="section-label-row">
+                  <span class="mono-label">PUBLIC REPOSITORIES (TZPCA)</span>
+                  <span class="mono-label sync-label" data-sync-label>SYNCED WITH GITHUB</span>
+                </div>
+                <div id="projects-directory" class="projects-grid">
+                  <article class="project-card">
+                    <div class="card-head">
+                      <span class="badge badge-active"><span class="pip" aria-hidden="true"></span>Active</span>
+                      <span class="lang-pill">JavaScript</span>
+                    </div>
+                    <h3>Chinese Practice Lessons</h3>
+                    <p class="card-desc">Interactive Mandarin Chinese lessons with vocabulary cards, stroke-order writing practice, flashcards, pinyin toggle, and clickable word popovers across multiple levels.</p>
+                    <p class="card-meta"><span class="meta-updated">Updated <time datetime="2026-12-24T16:21:41Z">Dec 24, 2026</time></span></p>
+                    <p class="card-links">
+                      <a href="https://tzpca.github.io/hsk4-chinese-lessons/" rel="noopener noreferrer" aria-label="Live Site: Chinese Practice Lessons">Live Site <span class="arrow" aria-hidden="true">↗</span></a>
+                      <a href="https://github.com/tzpca/hsk4-chinese-lessons" rel="noopener noreferrer" aria-label="GitHub Repo: Chinese Practice Lessons">GitHub Repo <span class="arrow" aria-hidden="true">↗</span></a>
+                    </p>
+                  </article>
+                  <article class="project-card">
+                    <div class="card-head">
+                      <span class="badge badge-active"><span class="pip" aria-hidden="true"></span>Active</span>
+                      <span class="lang-pill">HTML</span>
+                    </div>
+                    <h3>Oakville Ravine Listings</h3>
+                    <p class="card-desc">Tracker for detached home listings backing onto ravines and creeks in the Oakville area.</p>
+                    <p class="card-meta"><span class="meta-updated">Updated <time datetime="2026-12-21T01:41:08Z">Dec 21, 2026</time></span></p>
+                    <p class="card-links">
+                      <a href="https://tzpca.github.io/oakville-ravine-listings/" rel="noopener noreferrer" aria-label="Live Site: Oakville Ravine Listings">Live Site <span class="arrow" aria-hidden="true">↗</span></a>
+                      <a href="https://github.com/tzpca/oakville-ravine-listings" rel="noopener noreferrer" aria-label="GitHub Repo: Oakville Ravine Listings">GitHub Repo <span class="arrow" aria-hidden="true">↗</span></a>
+                    </p>
+                  </article>
+                </div>
+              </div>
+            </article>
+          </li>
+
+          <li class="plane" data-plane="architecture" data-index="3">
+            <div class="plane-bar">
+              <button type="button" class="plane-handle" data-goto="3" aria-label="Bring Architecture to the front">
+                <span class="plane-z">Z = -3.00 · ARCHITECTURE</span>
+              </button>
+            </div>
+            <article class="plane-body" id="architecture" aria-labelledby="architecture-heading">
+              <div class="plane-scroll">
+                <h2 id="architecture-heading" tabindex="-1">Architecture</h2>
+                <p class="section-intro">This site is a static page served by GitHub Pages. Project cards start from saved repository data and refresh from public GitHub repository data. Build logs and research notes are published from a local data file.</p>
+                <ul class="feature-list">
+                  <li>Four content planes arranged on a calibrated Z-depth stage, from Z = 0.00 to Z = -3.00.</li>
+                  <li>An Exhibit Bay hosting the multi-agent build pipeline schematic.</li>
+                  <li>A Flat 2D mode and a stacked layout for smaller screens and reduced motion.</li>
+                </ul>
+                <div class="plane-actions">
+                  <button type="button" class="btn btn-primary" data-exhibit-focus>Focus Exhibit Bay <span aria-hidden="true">↗</span></button>
+                  <a class="btn" href="https://github.com/tzpca" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+            </article>
+          </li>
+        </ol>
+
+        <aside class="exhibit-bay" id="exhibit" aria-labelledby="exhibit-title">
+          <div class="exhibit-bar">
+            <h2 id="exhibit-title" class="exhibit-title mono-label" tabindex="-1">EXHIBIT 04 · AGENT WORKFLOW v2</h2>
+            <div class="exhibit-controls">
+              <span class="mono-label exhibit-z" data-exhibit-z>Z = -1.20</span>
+              <span class="mono-label exhibit-sep" aria-hidden="true">·</span>
+              <button type="button" class="exhibit-focus-btn" data-exhibit-focus>FOCUS <span aria-hidden="true">↗</span></button>
+              <button type="button" class="exhibit-close-btn" data-exhibit-close hidden>Close</button>
+            </div>
+          </div>
+          <div class="exhibit-frame">
+            <p class="mono-label exhibit-caption">HOSTED SCHEMATIC · MULTI-AGENT BUILD PIPELINE</p>
+            <div class="exhibit-scene" id="exhibit-scene">
+              <img class="exhibit-fallback" src="assets/agent-build-workflow-v2.svg" alt="Multi-agent build pipeline schematic" width="800" height="600">
+            </div>
+            <p class="mono-label exhibit-layers">DEPTH LAYERS: NODES Z 0.0 · TRACES Z -0.15 · DOT GRID Z -0.35</p>
+          </div>
+          <div class="exhibit-foot">
+            <p class="exhibit-note">Luminous diagrams rest naturally inside the dark architectural stage.</p>
+            <p class="mono-label exhibit-monitor"><span class="pip pip-ok" aria-hidden="true"></span><span data-monitor-text>LIVE MONITOR READY</span></p>
+          </div>
+          <div class="exhibit-detail" id="exhibit-detail" role="tooltip" hidden></div>
+        </aside>
+
+        <p id="plane-status" class="visually-hidden" aria-live="polite"></p>
       </div>
-    </section>
-  </main>
+
+      <nav class="z-rail" aria-label="Z-depth navigation">
+        <div class="z-rail-left">
+          <span class="mono-label z-rail-title">Z-DEPTH NAV</span>
+          <ol class="z-rail-list">
+            <li><button type="button" class="z-rail-btn" data-goto="0" aria-label="Overview"><span class="rail-num">0.0</span><span class="rail-name">Overview</span></button></li>
+            <li><button type="button" class="z-rail-btn" data-goto="1" aria-label="Build Log"><span class="rail-num">-1.0</span><span class="rail-name">Build Log</span></button></li>
+            <li><button type="button" class="z-rail-btn" data-goto="2" aria-label="Projects Directory"><span class="rail-num">-2.0</span><span class="rail-name">Projects</span></button></li>
+            <li><button type="button" class="z-rail-btn" data-goto="3" aria-label="Architecture"><span class="rail-num">-3.0</span><span class="rail-name">Architecture</span></button></li>
+          </ol>
+        </div>
+        <p class="z-rail-hint mono-label">Scroll or click any receding plane to glide flush to Z = 0.0</p>
+        <p class="z-rail-status mono-label">CSS DEPTH STAGE</p>
+      </nav>
+    </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="footer-inner">
       <a href="https://github.com/tzpca" rel="noopener noreferrer">GitHub</a>
       <span id="sync-status"></span>
     </div>
   </footer>
+  </div>
 </body>
 </html>

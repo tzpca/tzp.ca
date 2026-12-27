@@ -3,52 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0f19">
   <meta name="description" content="Notes from the project manager, covering key build milestones and research with sources.">
   <title>Blog · TZP.ca Inc.</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='15' font-weight='700' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="assets/tzp-brand-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
   <script src="assets/site.js" defer></script>
   <script src="assets/blog.js" defer></script>
 </head>
-<body>
+<body class="page-blog">
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="aperture">
+    <svg class="aperture-brackets" aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M0 4 V0 H4" vector-effect="non-scaling-stroke"/>
+      <path d="M96 0 H100 V4" vector-effect="non-scaling-stroke"/>
+      <path d="M100 96 V100 H96" vector-effect="non-scaling-stroke"/>
+      <path d="M4 100 H0 V96" vector-effect="non-scaling-stroke"/>
+    </svg>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">TZP.ca</a>
-      <nav aria-label="Primary">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="TZP.ca Inc.">
+        <img class="brand-mark" src="assets/tzp-brand-mark.svg" alt="" width="32" height="32">
+        <span class="brand-name" aria-hidden="true">TZP.ca</span>
+        <span class="brand-inc" aria-hidden="true">INC.</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
         <ul class="nav-list">
-          <li><a href="index.html#projects">Projects</a></li>
-          <li><a href="blog.html" aria-current="page">Blog</a></li>
-          <li><a href="https://github.com/tzpca" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="index.html#overview" data-nav="overview">Overview</a></li>
+          <li><a href="index.html#projects" data-nav="projects">Projects</a></li>
+          <li><a href="index.html#build-log" data-nav="build-log" aria-current="page">Build Log</a></li>
+          <li><a href="index.html#exhibit" data-nav="exhibit">Architecture</a></li>
+          <li><a href="https://github.com/tzpca" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a></li>
         </ul>
       </nav>
+      <div class="header-controls">
+        <button type="button" class="pill pill-eye" aria-disabled="true" title="Local eye tracking arrives in the next update">
+          <svg class="eye-glyph" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          <span class="pill-label">Parallax · Eye-Track</span>
+          <span class="opt-badge">OPT-IN</span>
+        </button>
+        <button type="button" class="pill pill-flat" data-flat-toggle aria-pressed="false">Flat 2D</button>
+      </div>
     </div>
   </header>
 
-  <main id="main" class="container" tabindex="-1">
-    <div id="blog-list-view" class="section">
-      <h1>Blog</h1>
-      <p class="section-intro">Notes from the project manager, covering key build milestones and research with sources.</p>
-      <div class="filters" role="group" aria-label="Filter posts by category">
-        <button type="button" class="filter-btn" data-category="all" aria-pressed="true">All</button>
-        <button type="button" class="filter-btn" data-category="build-log" aria-pressed="false">Build Log</button>
-        <button type="button" class="filter-btn" data-category="research" aria-pressed="false">Research</button>
-      </div>
-      <div id="post-list">
-        <p class="empty-state">No posts published yet. Check back soon for build logs and research notes.</p>
-      </div>
-      <p id="filter-status" class="visually-hidden" aria-live="polite"></p>
-    </div>
+    <main id="main" tabindex="-1">
+      <div class="stage blog-stage">
+        <div class="css-chamber" aria-hidden="true">
+          <span class="rib rib-1"></span><span class="rib rib-2"></span><span class="rib rib-3"></span><span class="rib rib-4"></span>
+          <span class="chamber-dots"></span>
+        </div>
+        <div class="blog-plane">
+          <div class="plane-bar">
+            <span class="plane-z">Z = 0.00 · BUILD LOG</span>
+            <span class="plane-tag">BLOG</span>
+          </div>
+          <div class="blog-plane-body">
+            <div id="blog-list-view">
+              <h1>Blog</h1>
+              <p class="section-intro">Notes from the project manager, covering key build milestones and research with sources.</p>
+              <div class="filters" role="group" aria-label="Filter posts by category">
+                <button type="button" class="filter-btn" data-category="all" aria-pressed="true">All</button>
+                <button type="button" class="filter-btn" data-category="build-log" aria-pressed="false">Build Log</button>
+                <button type="button" class="filter-btn" data-category="research" aria-pressed="false">Research</button>
+              </div>
+              <div id="post-list">
+                <p class="empty-state">No posts published yet. Check back soon for build logs and research notes.</p>
+              </div>
+              <p id="filter-status" class="visually-hidden" aria-live="polite"></p>
+            </div>
 
-    <article id="blog-article-view" class="section article" hidden></article>
-  </main>
+            <article id="blog-article-view" class="article" hidden></article>
+          </div>
+        </div>
+      </div>
+    </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="footer-inner">
       <a href="https://github.com/tzpca" rel="noopener noreferrer">GitHub</a>
       <span id="sync-status"></span>
     </div>
   </footer>
+  </div>
 </body>
 </html>
