@@ -13,6 +13,7 @@ This document describes the design of the TZP.ca Inc. site as implemented. Part 
 | 2026-12-27 | PR #4 (`feat/mobile-eye-tracking-and-demo`): fixed mobile eye tracking, which turned the camera on but showed no motion because eye positions were reset on viewports ≤ 900px, mobile CSS had no eye-driven layer shifts, and the mobile chamber was sized to the full stacked page. Eye mode now animates on mobile, the chamber is pinned to the viewport, cards become translucent with layered shifts while tracking, and a mobile status chip shows live coordinates. Hardened the iOS video element and tracker diagnostics. Added the `demo.html` 3D Off-Axis Demo with mouse, touch-drag and opt-in local camera input, linked from the header and the Eye-Track panel. |
 | 2026-12-27 | PR #5 (`perf/eye-tracking-and-demo-tuning`): JS-only tuning. Demo chamber walls anchored to the screen window (`W = halfW`, `H = halfH`) with depth targets fitted to narrow canvases; Z response compressed (`Z_GAIN 0.35`, `ez` clamp `[2.4, 3.6]`); tracker EMA removed so only the render-loop smoothing remains (`τ = 60 ms`); eye X/Y gain 4.4 with portrait horizontal travel scaled by `HALF_H`, clamps `±0.95·max(halfW, 1)` / `±0.90`; MediaPipe FaceDetector (BlazeFace short-range) replaces FaceLandmarker; mobile pixel ratio capped at 1.25; unchanged CSS variables and readouts are not rewritten. No HTML or CSS changes. |
 | 2026-12-27 | PR #6 (`feat/demo-3d-foreground-shapes`): JS-only. Replaced the flat foreground circles in `demo.html` with lit, faceted 3D solids (amber cube and cyan icosahedron at z = −1.6, indigo octahedron at z = +0.20) and upgraded the mid-chamber wireframe cube and octahedron to lit solids. Each solid is a flat-shaded `MeshStandardMaterial` mesh with an edge overlay; added ambient, key, rim and accent lights. Foreground positions keep rotated solids inside `0.85 · halfW`. No HTML or CSS changes. |
+| 2026-12-27 | PR #7 (`feat/demo-tuning-panel`): collapsible **Tuning** panel on `demo.html` with six live sliders (`xyGain`, `zGain`, `headTurnBlend`, `maxRange`, `smoothMs`, `ez0`), `localStorage` persistence (`tzp-demo-tuning-v1`), **Reset Defaults** and **Copy Settings** JSON with a textarea fallback. Adds `window.TZPEyeTracker` and `TZPStage.setTuning/getTuning`. Optional BlazeFace yaw/pitch head-turn blend, off by default. Main-site files unchanged; tracker and stage defaults reproduce PR #6. |
 
 ---
 
@@ -725,3 +726,21 @@ This section records how the implementation maps to the specification above and 
 - **Network failures:** browsers log failed HTTP requests (e.g. a 403/429 from the GitHub API, or a blocked request) to the console themselves; page JavaScript never calls `console.error` and swallows every fetch failure, keeping the fallback rendering.
 - **Markdown:** backslash-escaped backticks in the source specification were unescaped when copied here.
 - **Private repositories:** the site only calls the unauthenticated public endpoint `https://api.github.com/users/tzpca/repos?type=public&sort=pushed&per_page=100`, which never returns private repositories; entries flagged `private` are also dropped defensively. No private repository is referenced anywhere in the site.
+
+## Demo Tuning panel (PR #7)
+
+| Parameter | Owner | Default | Range | Step |
+| --- | --- | --- | --- | --- |
+| `xyGain` | `eye-tracker.js` | 4.4 | 1.0 – 12.0 | 0.1 |
+| `zGain` | `eye-tracker.js` | 0.35 | 0.0 – 1.5 | 0.05 |
+| `headTurnBlend` | `eye-tracker.js` | 0.0 | 0.0 – 1.5 | 0.05 |
+| `maxRange` | `demo-stage.js` | 0.95 | 0.3 – 1.8 | 0.05 |
+| `smoothMs` | `demo-stage.js` | 60 | 10 – 200 | 5 |
+| `ez0` | `demo-stage.js` | 3.0 | 1.8 – 5.0 | 0.1 |
+
+- **Stage.** `maxRange` sets the demo clamp: `xLim = maxRange · max(halfW, 1)`, `yLim = maxRange · 0.90 / 0.95`. `smoothMs` sets the render-loop time constant (`TAU = smoothMs / 1000`). `ez0` is the resting distance, exposed as `getEye().ez0`, and the Z clamp is `[max(1.2, 0.8·ez0), 1.2·ez0]`. The main-site renderer `stage-webgl.js` keeps its fixed clamps.
+- **Head turn.** Uses BlazeFace keypoints `[0]` right eye, `[1]` left eye and `[2]` nose, in aspect-corrected units (`Y = y · vh / vw`). The nose offset from the eye midpoint is projected onto the eye-to-eye axis (`yawRaw`) and onto its downward perpendicular (`pitchRaw`), divided by the inter-eye distance. `yawM = −yawRaw` mirrors it like `sx = 1 − mx`, so turning toward the viewer's right in the mirrored view gives `yawM > 0`. Baselines `yaw0`/`pitch0` are stored with the 15-frame calibration (or from the first later frame with a nose). When `headTurnBlend > 0`: `ex += headTurnBlend · clamp(yawM − yaw0, ±0.8) · iod0 · xyGain · xSpan` and `ey += headTurnBlend · −clamp(pitchRaw − pitch0, ±0.8) · iod0 · xyGain`. With the blend at 0 the PR #6 mapping runs unchanged.
+- **Hooks.** `window.TZPEyeTracker = { setTuning, getTuning, getCalibration, defaults }` and `window.TZPStage.setTuning/getTuning`. `setTuning` ignores unknown keys and non-finite values and clamps to range. It never touches calibration, recalibration or tracker state.
+- **Persistence.** The panel controller in `demo-stage.js` stores `{ xyGain, zGain, headTurnBlend, maxRange, smoothMs, ez0 }` in `localStorage` key `tzp-demo-tuning-v1`, with every access in `try/catch`. Invalid stored values fall back to defaults or are clamped. **Reset Defaults** removes the key.
+- **Copy Settings.** JSON `{ tuning: { xyGain, zGain, headTurnBlend, maxRange, smoothMs, ez0 }, calib: { ready, mx0, my0, iod0, yaw0, pitch0, video }, viewport: { w, h, dpr, orientation } }`. Uses `navigator.clipboard.writeText`; on failure or when unavailable it shows a selected read-only `<textarea>`.
+- **Guardrail.** `index.html`, `blog.html`, `assets/styles.css`, `assets/stage-webgl.js` and `assets/site.js` are unchanged. The main site never reads the storage key, and with default tuning the tracker computes the same values as PR #6.

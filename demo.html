@@ -63,10 +63,32 @@
           <button type="button" class="btn btn-primary" data-eye-start>Start Camera</button>
           <button type="button" class="btn" data-eye-stop hidden>Stop Camera</button>
           <button type="button" class="btn" data-eye-recenter>Recenter</button>
+          <button type="button" class="btn" data-tune-toggle aria-expanded="false" aria-controls="demo-tune-panel">Tune</button>
         </div>
         <p class="demo-privacy">Camera video stays 100% local in your browser — nothing is recorded, stored, or sent to any server. <span class="demo-local">100% local in-browser</span></p>
         <p class="demo-hint">Camera off: move the mouse or drag to look around the box.</p>
         <a class="demo-back" href="index.html">← Back to Overview</a>
+      </section>
+      <section id="demo-tune-panel" class="demo-tune" aria-labelledby="demo-tune-title" hidden>
+        <div class="demo-tune-head">
+          <h2 id="demo-tune-title" class="demo-tune-title">Tuning</h2>
+          <button type="button" class="btn demo-tune-close" data-tune-close aria-label="Close tuning panel">Close</button>
+        </div>
+        <div class="demo-tune-grid">
+          <label class="demo-tune-row" for="tune-xyGain"><span class="demo-tune-name">xyGain</span><input id="tune-xyGain" type="range" min="1" max="12" step="0.1" value="4.4" data-tune="xyGain"><output class="demo-tune-val" for="tune-xyGain" data-tune-val="xyGain">4.4</output></label>
+          <label class="demo-tune-row" for="tune-zGain"><span class="demo-tune-name">zGain</span><input id="tune-zGain" type="range" min="0" max="1.5" step="0.05" value="0.35" data-tune="zGain"><output class="demo-tune-val" for="tune-zGain" data-tune-val="zGain">0.35</output></label>
+          <label class="demo-tune-row" for="tune-headTurnBlend"><span class="demo-tune-name">headTurnBlend</span><input id="tune-headTurnBlend" type="range" min="0" max="1.5" step="0.05" value="0" data-tune="headTurnBlend"><output class="demo-tune-val" for="tune-headTurnBlend" data-tune-val="headTurnBlend">0.00</output></label>
+          <label class="demo-tune-row" for="tune-maxRange"><span class="demo-tune-name">maxRange</span><input id="tune-maxRange" type="range" min="0.3" max="1.8" step="0.05" value="0.95" data-tune="maxRange"><output class="demo-tune-val" for="tune-maxRange" data-tune-val="maxRange">0.95</output></label>
+          <label class="demo-tune-row" for="tune-smoothMs"><span class="demo-tune-name">smoothMs</span><input id="tune-smoothMs" type="range" min="10" max="200" step="5" value="60" data-tune="smoothMs"><output class="demo-tune-val" for="tune-smoothMs" data-tune-val="smoothMs">60</output></label>
+          <label class="demo-tune-row" for="tune-ez0"><span class="demo-tune-name">ez0</span><input id="tune-ez0" type="range" min="1.8" max="5" step="0.1" value="3" data-tune="ez0"><output class="demo-tune-val" for="tune-ez0" data-tune-val="ez0">3.0</output></label>
+        </div>
+        <div class="demo-tune-actions">
+          <button type="button" class="btn btn-primary" data-tune-copy>Copy Settings</button>
+          <button type="button" class="btn" data-tune-reset>Reset Defaults</button>
+          <button type="button" class="btn" data-tune-show-text aria-expanded="false" aria-controls="demo-tune-text">Show settings text</button>
+        </div>
+        <p class="demo-tune-status" data-tune-copy-status role="status" aria-live="polite"></p>
+        <textarea id="demo-tune-text" class="demo-tune-text" data-tune-text readonly rows="8" aria-label="Settings JSON" hidden></textarea>
       </section>
     </main>
 
