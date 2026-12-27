@@ -4,8 +4,8 @@
   "projects": [
     {
       "repo": "hsk4-chinese-lessons",
-      "title": "HSK 4 Chinese Lessons",
-      "description": "Interactive Mandarin Chinese HSK Level 4 practice lessons and study tools.",
+      "title": "Chinese Practice Lessons",
+      "description": "Interactive Mandarin Chinese lessons with vocabulary cards, stroke-order writing practice, flashcards, pinyin toggle, and clickable word popovers across multiple levels.",
       "repoUrl": "https://github.com/tzpca/hsk4-chinese-lessons",
       "liveUrl": "https://tzpca.github.io/hsk4-chinese-lessons/",
       "pushedAt": "2026-12-24T16:21:41Z",

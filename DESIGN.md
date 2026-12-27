@@ -158,8 +158,8 @@ Use these strings verbatim, including capitalisation, the ampersand (encoded as 
 
 Curated project cards, in this order:
 
-1. Title: `HSK 4 Chinese Lessons`
-   Description: `Interactive Mandarin Chinese HSK Level 4 practice lessons and study tools.`
+1. Title: `Chinese Practice Lessons`
+   Description: `Interactive Mandarin Chinese lessons with vocabulary cards, stroke-order writing practice, flashcards, pinyin toggle, and clickable word popovers across multiple levels.`
    GitHub Repo: `https://github.com/tzpca/hsk4-chinese-lessons`
    Live Site: `https://tzpca.github.io/hsk4-chinese-lessons/`
 2. Title: `Oakville Ravine Listings`
@@ -179,7 +179,7 @@ Card link labels: `Live Site` and `GitHub Repo`. Badge labels: `Active` and `Qui
 
 Functional UI labels that are not curator copy (keep them exactly as written here for consistency): `Live Site`, `GitHub Repo`, `Active`, `Quiet`, `All`, `Build Log`, `Research`, `View all posts →`, `← Back to blog`, `Sources & Attributions`, `Post not found.`, `Skip to content`, `Updated`.
 
-The word "HSK" appears inside the approved project title and description; that is intentional and must be kept.
+The Chinese lessons project is shown under the rebranded title "Chinese Practice Lessons". The repository name stays only as the lookup key and link target until the repository is renamed; it must not appear in visible or accessible page text.
 
 ---
 
@@ -196,8 +196,8 @@ Initial content (the `syncedAt` value is the time @Code generates the file; `pus
   "projects": [
     {
       "repo": "hsk4-chinese-lessons",
-      "title": "HSK 4 Chinese Lessons",
-      "description": "Interactive Mandarin Chinese HSK Level 4 practice lessons and study tools.",
+      "title": "Chinese Practice Lessons",
+      "description": "Interactive Mandarin Chinese lessons with vocabulary cards, stroke-order writing practice, flashcards, pinyin toggle, and clickable word popovers across multiple levels.",
       "repoUrl": "https://github.com/tzpca/hsk4-chinese-lessons",
       "liveUrl": "https://tzpca.github.io/hsk4-chinese-lessons/",
       "pushedAt": "2026-12-24T16:21:41Z",
@@ -284,7 +284,7 @@ Badge styling: small pill, monospace, 0.75rem. Active: `--accent-soft` backgroun
 1. Title (`<h3>`) and the activity badge on the same row (badge right-aligned; wraps under the title on narrow cards).
 2. Description.
 3. Metadata row in monospace: `Updated <Mon D, YYYY>` for the last push, and the language pill if `language` is non-null. Date format: `en-US`, short month, UTC calendar date, e.g. `Dec 24, 2026`. Use `Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })`. Using UTC keeps the date identical for every visitor and in tests.
-4. Link row: `Live Site` (only if `liveUrl` exists) and `GitHub Repo`. Both open in the same tab, with `rel="noopener noreferrer"`. Give each link an accessible name that includes the project, e.g. `aria-label="Live Site: HSK 4 Chinese Lessons"`. Minimum 44px touch height on mobile.
+4. Link row: `Live Site` (only if `liveUrl` exists) and `GitHub Repo`. Both open in the same tab, with `rel="noopener noreferrer"`. Give each link an accessible name that includes the project, e.g. `aria-label="Live Site: Chinese Practice Lessons"`. Minimum 44px touch height on mobile.
 
 Only allow `https:` URLs for `liveUrl`, `repoUrl` and `homepage`; drop anything else.
 
@@ -440,7 +440,7 @@ Head metadata on both pages: charset UTF-8, viewport, a `<meta name="color-schem
 
 Run locally (`python3 -m http.server` from the repo root) and against https://tzpca.github.io/tzp.ca/ after deployment, at 1280px, 390px and 320px widths:
 
-1. Landing page shows header (TZP.ca · Projects · Blog · GitHub), hero with the exact title, subtitle and intro, Projects with the exact heading and intro and two cards in order (HSK 4 Chinese Lessons, Oakville Ravine Listings) with the exact curated descriptions, Blog with the exact heading, intro and empty state, footer with GitHub and timestamp.
+1. Landing page shows header (TZP.ca · Projects · Blog · GitHub), hero with the exact title, subtitle and intro, Projects with the exact heading and intro and two cards in order (Chinese Practice Lessons, Oakville Ravine Listings) with the exact curated descriptions, Blog with the exact heading, intro and empty state, footer with GitHub and timestamp.
 2. Each card shows badge (`Active` for both as of Dec 27, 2026), last push date (`Dec 24, 2026` and `Dec 21, 2026` in UTC), language pill (`JavaScript`, `HTML`), `Live Site` and `GitHub Repo` links pointing to the URLs in section 5.
 3. With the GitHub API blocked (e.g. Playwright route abort on `api.github.com`) or returning 403: the two cards still render from `data/projects.json`, the footer shows the `syncedAt` time, and there are no console errors.
 4. With JavaScript disabled: the two cards and the blog empty state are still visible.
