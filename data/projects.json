@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "syncedAt": "2026-12-27T02:10:16Z",
+  "projects": [
+    {
+      "repo": "hsk4-chinese-lessons",
+      "title": "HSK 4 Chinese Lessons",
+      "description": "Interactive Mandarin Chinese HSK Level 4 practice lessons and study tools.",
+      "repoUrl": "https://github.com/tzpca/hsk4-chinese-lessons",
+      "liveUrl": "https://tzpca.github.io/hsk4-chinese-lessons/",
+      "pushedAt": "2026-12-24T16:21:41Z",
+      "language": "JavaScript"
+    },
+    {
+      "repo": "oakville-ravine-listings",
+      "title": "Oakville Ravine Listings",
+      "description": "Tracker for detached home listings backing onto ravines and creeks in the Oakville area.",
+      "repoUrl": "https://github.com/tzpca/oakville-ravine-listings",
+      "liveUrl": "https://tzpca.github.io/oakville-ravine-listings/",
+      "pushedAt": "2026-12-21T01:41:08Z",
+      "language": "HTML"
+    }
+  ]
+}
