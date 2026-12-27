@@ -1,6 +1,6 @@
 # TZP.ca Inc. — Design
 
-This document describes the design of the TZP.ca Inc. site as implemented. Part A covers the current **Architectural Stage** redesign (Batch 1 of 2). Part B keeps the previous landing-page and blog specification for reference; where the two differ, Part A wins.
+This document describes the design of the TZP.ca Inc. site as implemented. Part A covers the **Architectural Stage** redesign (Batch 1); Part A2 covers Batch 2 (WebGL chamber, off-axis frustum, opt-in local eye tracking). Part B keeps the previous landing-page and blog specification for reference; where the two differ, Part A wins.
 
 ## Decision log
 
@@ -9,6 +9,7 @@ This document describes the design of the TZP.ca Inc. site as implemented. Part 
 | 2026-12-24 | Landing page and blog structure: curated projects with live GitHub refresh, empty blog, light theme. |
 | 2026-12-27 | Rebranded the Chinese lessons project card to **Chinese Practice Lessons**; the repository name stays only as the lookup key and link target. |
 | 2026-12-27 | Architectural Stage redesign, Batch 1 (`feat/architectural-stage-v1`): dark stage, aperture chrome, four-plane Z-depth stack, Exhibit Bay with the hosted agent workflow schematic, dark blog. CSS 3D only; no Three.js, camera or CDN. The `Parallax · Eye-Track` pill is rendered inert (`aria-disabled="true"`) until Batch 2. |
+| 2026-12-27 | Architectural Stage redesign, Batch 2 (`feat/off-axis-eye-tracking`): Three.js 0.170.0 recessed WebGL chamber behind the DOM, true off-axis asymmetric frustum driven by a smoothed viewer eye, desktop mouse parallax, and opt-in local MediaPipe 1.5.0 eye/head tracking that is lazy-loaded only after `Enable Local Eye Tracking`. Camera frames stay in the browser; tracks are released on hidden tab, 60 s idle, Flat 2D, reduced motion or stop. No gyroscope input. Overview focal card given more bottom clearance at 1280×800. |
 
 ---
 
@@ -136,6 +137,58 @@ Vanilla HTML/CSS/JS; DOM APIs only (`textContent`, `createElement`, `createEleme
 - Branch name `feat/architectural-stage-v1` (the spec suggested `feat/architectural-stage`).
 - The receding-plane offsets are larger than the spec's starting values so each receding header row is visible above the next; the depth (z) values are unchanged, so the 0.92 / 0.84 / 0.76 scale steps are kept.
 - At 1280×800 the Overview call-to-action row sits at the bottom edge of the focal plane; at taller viewports it has room below.
+
+---
+
+# Part A2 — WebGL chamber, off-axis frustum and local eye tracking (Batch 2)
+
+## A2.1 WebGL chamber
+
+- `assets/stage-webgl.js` (loaded as a module after `depth-stack.js` and `exhibit-bay.js`) owns the eye state and extends `window.TZPStage` with `setEye(ex, ey, ez, source)`, `getEye()`, `setMode(mode)`, `getMode()` and `onChange(fn)` without replacing the Batch 1 methods.
+- Three.js `0.170.0` is imported dynamically from the pinned jsDelivr ESM URL `https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js`, only after a WebGL check on `<canvas id="stage-gl">`. It is not loaded when Flat 2D is on, under `prefers-reduced-motion: reduce`, or when `navigator.connection.saveData` is true.
+- Scene: background `0x0b0f19`, `FogExp2(0x070a12, 0.085)`, ambient `0x94a3b8` and an overhead key light; hairline rib loops at z = −1…−5, four corner convergence lines, a backplane dot matrix at z = −5, a soft indigo additive glow and a faint focal rim. Renderer: antialias, low-power, pixel ratio `min(devicePixelRatio, 2)`.
+- Fallback: import failure, missing WebGL or `webglcontextlost` removes the canvas, restores the CSS chamber and sets the status to `CSS DEPTH STAGE`, logging at most `console.debug`. `html[data-webgl="on"]` hides the CSS ribs while the WebGL chamber is shown.
+- Rendering is on demand: frames run only while the eye is easing or the stage is resized, and stop when settled, when the document is hidden, or in Flat 2D. Stacked layouts render once from the neutral eye.
+
+## A2.2 Off-axis asymmetric frustum
+
+```js
+left   = near * (-halfW - ex) / ez;
+right  = near * ( halfW - ex) / ez;
+top    = near * ( halfH - ey) / ez;
+bottom = near * (-halfH - ey) / ez;
+camera.projectionMatrix.makePerspective(left, right, top, bottom, near, far, camera.coordinateSystem);
+camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+camera.position.set(ex, ey, ez);
+camera.quaternion.identity(); // never rotate the camera
+```
+
+Neutral eye `(0, 0, 3.0)`; `halfH = 1`, `halfW = aspect`; `near = 0.1`, `far = 50`. Clamps: `ez ∈ [1.6, 5.0]`, `ex ∈ ±0.6·halfW`, `ey ∈ ±0.6·halfH`. At the neutral eye the projection is symmetric; an offset eye makes `elements[8]` / `elements[9]` non-zero.
+
+DOM sync: `--eye-x = clamp(ex / halfW, -1, 1)`, `--eye-y = clamp(-ey / halfH, -1, 1)`, `--eye-z = ez / 3`. Stage `perspective-origin: calc(50% - var(--eye-x) * 6%) calc(50% - var(--eye-y) * 6%)`. Receding planes use the individual `translate` property with `--depth-shift` 6px, 12px and 18px for depths 1, 2 and 3; the Exhibit Bay at rest uses 6px. The active Z = 0 plane and a focused Exhibit Bay get no shift.
+
+## A2.3 Input modes
+
+| Mode | Eye source | Status |
+| --- | --- | --- |
+| `scroll` (default, camera off) | neutral + mouse parallax on fine pointers (`nx·0.18·halfW`, `−ny·0.18·halfH`) | `OFF-AXIS FRUSTUM READY · 60 FPS` or `CSS DEPTH STAGE` |
+| `eye` | local MediaPipe eye/head estimate | `EYE TRACKING · LOCAL`, `EYE TRACKING · FACE LOST` |
+| `flat` | none | `FLAT 2D` |
+
+No gyroscope or device-orientation input is used anywhere.
+
+## A2.4 Opt-in local eye tracking and privacy
+
+- The `Parallax · Eye-Track` pill is enabled and controls `#eye-popover` (`role="dialog"`, `aria-expanded`, `aria-controls`). The panel states: “Camera video stays 100% local in your browser — nothing is recorded, stored, or sent to any server.” and notes that the model is downloaded once from a public CDN while frames are processed on the device only. Status values: `Off`, `Loading model…`, `Tracking (Local)`, `Paused`, `Camera unavailable`. The pill badge reads `ON` while tracking and `PAUSED` while paused.
+- MediaPipe `@mediapipe/tasks-vision@1.5.0` (`vision_bundle.mjs`, its `wasm` directory) and `face_landmarker.task` are fetched only after `Enable Local Eye Tracking`. GPU delegate first, CPU fallback. Camera: 320×240 ideal, `facingMode: "user"`, no audio, attached to a detached muted `playsinline` video.
+- Landmarks → eye: iris centres 468/473 (fallback: eye-corner midpoints), mirrored `sx = 1 − mx`, exponential smoothing `α ≈ 0.25`, calibration after 15 stable frames (`sx0`, `my0`, `iod0`), `ez = 3.0 · iod0 / iodN`, gain 1.6. Face lost for more than 400 ms returns to neutral.
+- Guardrails: tracks are stopped on `visibilitychange` to hidden (then `Paused` + `Resume`), after 60 s without interaction or face, on Flat 2D, on reduced motion, on `Stop Camera` and on `pagehide`. Nothing is written to storage. Failures show one of: “Camera access was not granted. The stage keeps using scroll and pointer parallax.”, “Eye tracking isn't available on this device or browser. The stage keeps using scroll and pointer parallax.”, “Eye tracking couldn't load. The stage keeps using scroll and pointer parallax.”
+
+## A2.5 Batch 2 notes
+
+- The privacy panel is built with DOM APIs by `assets/eye-tracker.js` rather than static markup; behaviour and accessibility match the specification.
+- At 1280×800 the Overview action row and its note now share one line, ending about 18px above the focal card's bottom edge.
+- Browsers themselves log blocked network requests (for example a blocked CDN) as console errors; page code does not.
 
 ---
 

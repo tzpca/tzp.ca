@@ -13,6 +13,8 @@
   <script src="assets/projects.js" defer></script>
   <script type="module" src="assets/depth-stack.js"></script>
   <script type="module" src="assets/exhibit-bay.js"></script>
+  <script type="module" src="assets/stage-webgl.js"></script>
+  <script type="module" src="assets/eye-tracker.js"></script>
 </head>
 <body class="page-stage">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,7 +42,7 @@
         </ul>
       </nav>
       <div class="header-controls">
-        <button type="button" class="pill pill-eye" aria-disabled="true" title="Local eye tracking arrives in the next update">
+        <button type="button" class="pill pill-eye" aria-expanded="false" aria-controls="eye-popover">
           <svg class="eye-glyph" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
           <span class="pill-label">Parallax · Eye-Track</span>
           <span class="opt-badge">OPT-IN</span>
@@ -52,6 +54,7 @@
 
     <main id="main" tabindex="-1">
       <div class="stage">
+        <canvas id="stage-gl" class="stage-gl" aria-hidden="true"></canvas>
         <div class="css-chamber" aria-hidden="true">
           <span class="rib rib-1"></span><span class="rib rib-2"></span><span class="rib rib-3"></span><span class="rib rib-4"></span>
           <span class="chamber-dots"></span>

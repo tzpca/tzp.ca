@@ -1057,3 +1057,92 @@ html[data-layout="stage"] .plane[data-depth="3"] { transform: translate3d(-54px,
   }
   .footer-inner a { min-width: 44px; justify-content: center; }
 }
+
+/* ---------- PR #3: WebGL chamber, off-axis parallax, eye-tracking popover ---------- */
+:root { --eye-z: 1; }
+
+.stage-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+html[data-webgl="on"] .css-chamber .rib,
+html[data-webgl="on"] .css-chamber .chamber-dots { visibility: hidden; }
+html[data-flat="true"] .stage-gl { display: none; }
+
+html[data-layout="stage"] .page-stage .stage,
+html[data-layout="stage"] .stage {
+  perspective-origin: calc(50% - var(--eye-x) * 6%) calc(50% - var(--eye-y) * 6%);
+}
+
+/* Receding planes shift with the viewer; the active Z = 0 plane never moves */
+html[data-layout="stage"] .plane[data-depth="1"] { --depth-shift: 6px; }
+html[data-layout="stage"] .plane[data-depth="2"] { --depth-shift: 12px; }
+html[data-layout="stage"] .plane[data-depth="3"] { --depth-shift: 18px; }
+html[data-layout="stage"] .plane[data-depth="1"],
+html[data-layout="stage"] .plane[data-depth="2"],
+html[data-layout="stage"] .plane[data-depth="3"] {
+  translate: calc(var(--eye-x) * var(--depth-shift)) calc(var(--eye-y) * var(--depth-shift));
+}
+html[data-layout="stage"] .exhibit-bay { translate: calc(var(--eye-x) * 6px) calc(var(--eye-y) * 6px); }
+html[data-layout="stage"] .exhibit-bay[data-focused="true"] { translate: 0 0; }
+html[data-layout="stage"] .plane[data-depth="0"] { translate: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout="stage"] .plane,
+  html[data-layout="stage"] .exhibit-bay { translate: 0 0; }
+}
+
+/* Lift the header (and its popover) above sticky stage chrome such as the mobile Z rail */
+.site-header { z-index: 60; }
+.header-controls { position: relative; }
+.has-eye-popover { position: relative; }
+
+.eye-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 40;
+  width: min(340px, calc(100vw - 24px));
+  padding: 16px 16px 14px;
+  border: 1px solid var(--tzp-line-aperture, #2a3550);
+  border-radius: 12px;
+  background: #0f1422;
+  color: #e2e8f0;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  text-align: left;
+}
+.eye-popover[hidden] { display: none; }
+.eye-popover-title { margin: 0 0 8px; font-size: 15px; line-height: 1.3; }
+.eye-privacy { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; color: #e2e8f0; }
+.eye-note { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: #94a3b8; }
+.eye-status { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12.5px; color: #cbd5e1; }
+.eye-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex: none; }
+.eye-popover[data-eye-state="tracking"] .eye-status-dot { background: #34d399; }
+.eye-popover[data-eye-state="loading"] .eye-status-dot { background: #fbbf24; }
+.eye-popover[data-eye-state="paused"] .eye-status-dot { background: #f59e0b; }
+.eye-popover[data-eye-state="unavailable"] .eye-status-dot { background: #f87171; }
+.eye-message { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: #fcd34d; }
+.eye-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.eye-actions .btn { min-height: 40px; }
+.eye-actions [hidden] { display: none; }
+.pill-eye.is-on { border-color: #34d399; }
+
+@media (max-width: 560px) {
+  .eye-popover { position: fixed; top: 72px; right: 12px; left: 12px; width: auto; }
+  .eye-actions .btn { min-height: 44px; }
+}
+
+/* Overview focal card: keep the bottom action row comfortably above the card edge at 1280x800 */
+@media (min-width: 901px) and (max-height: 900px) {
+  html[data-layout="stage"] .plane[data-plane="overview"] .plane-scroll { padding-bottom: 20px; }
+  html[data-layout="stage"] .plane[data-plane="overview"] .repo-section { margin-top: 8px; }
+  html[data-layout="stage"] .plane[data-plane="overview"] .project-card { padding-top: 8px; padding-bottom: 8px; }
+  html[data-layout="stage"] .plane[data-plane="overview"] .plane-actions { margin-top: 8px; }
+  html[data-layout="stage"] .plane[data-plane="overview"] .plane-note { font-size: 10px; letter-spacing: 0.04em; }
+  html[data-layout="stage"] .plane[data-plane="overview"] .plane-actions .btn { padding-inline: 12px; flex: none; }
+}
