@@ -1,3 +1,146 @@
+# TZP.ca Inc. — Design
+
+This document describes the design of the TZP.ca Inc. site as implemented. Part A covers the current **Architectural Stage** redesign (Batch 1 of 2). Part B keeps the previous landing-page and blog specification for reference; where the two differ, Part A wins.
+
+## Decision log
+
+| Date | Decision |
+| --- | --- |
+| 2026-12-24 | Landing page and blog structure: curated projects with live GitHub refresh, empty blog, light theme. |
+| 2026-12-27 | Rebranded the Chinese lessons project card to **Chinese Practice Lessons**; the repository name stays only as the lookup key and link target. |
+| 2026-12-27 | Architectural Stage redesign, Batch 1 (`feat/architectural-stage-v1`): dark stage, aperture chrome, four-plane Z-depth stack, Exhibit Bay with the hosted agent workflow schematic, dark blog. CSS 3D only; no Three.js, camera or CDN. The `Parallax · Eye-Track` pill is rendered inert (`aria-disabled="true"`) until Batch 2. |
+
+---
+
+# Part A — Architectural Stage (Batch 1)
+
+## A.1 Goals
+
+- A precision dark "architectural observatory" stage: matte slate surfaces, hairline perspective guides, calm lighting, one accent (`#818cf8`).
+- Four content planes arranged by depth (Z = 0.00 to Z = -3.00); the active plane sits flush at Z = 0.00 with 0° skew for crisp reading.
+- An Exhibit Bay on the right hosting the multi-agent build workflow schematic, ready for future live status monitoring.
+- Fully usable on mobile, with Flat 2D, with reduced motion, and with JavaScript disabled.
+- Batch 2 will add a WebGL chamber, off-axis parallax and opt-in local eye tracking on top; nothing in Batch 1 depends on it.
+
+## A.2 Files
+
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Aperture stage: header, four planes, Z ruler, bottom Z-depth rail, Exhibit Bay, footer. Curated cards are static HTML in both `#projects-grid` and `#projects-directory`. |
+| `blog.html` | Dark stage chrome with the same header and footer; one focal plane holding the blog list or article. |
+| `assets/styles.css` | Dark tokens and all stage, stacked, blog and exhibit styles. |
+| `assets/site.js` | Shared helpers (`window.TZP`) plus the shared Flat 2D preference. |
+| `assets/projects.js` | Builds one merged project list and renders it into the Overview (`#projects-grid`, curated entries only) and the Projects Directory (`#projects-directory`, all merged repos); live GitHub sync; HSK display guard; Build Log preview. |
+| `assets/blog.js` | Blog filters, list and article view (unchanged behaviour). |
+| `assets/depth-stack.js` | ES module. Plane state, navigation inputs, URL hash sync, layout mode (`stage` / `stacked`). |
+| `assets/exhibit-bay.js` | ES module. Loads `data/agent-workflow-v2.json`, renders the schematic in three micro-depth layers, focus/close, `window.TZPExhibit` status API. |
+| `assets/tzp-brand-mark.svg` | Brand mark, used as header logo and favicon. |
+| `assets/agent-build-workflow-v2.svg` | Static schematic shown when JavaScript is off or the JSON fails to load. Contains no scripts, external references or agent ids. |
+| `data/agent-workflow-v2.json` | Workflow graph (9 nodes, 21 edges) with every node's `details` object removed, because `details` held internal agent ids. |
+| `data/projects.json`, `data/posts.json` | Unchanged from `main`. |
+
+Classic scripts load with `defer`; the two new files are ES modules, which run after them, so `window.TZP` is available.
+
+## A.3 Visual system
+
+- Tokens are the dark palette from the visual direction: `--tzp-void #070a12`, `--tzp-canvas #0b0f19`, surfaces `#141926`→`#101521` (Z 0), `#0f1420` (Z -1), `#0c111c` (Z -2), `#090d16` (Z -3), hairlines `#232c40` / `#1f2738`, ink `#f1f5f9` / `#cbd5e1` / `#7c8aa5`, accent `#818cf8`. The old light variable names (`--bg`, `--surface`, `--text`, …) are kept as aliases.
+- `--tzp-ink-dim #4b5770` is used only for decorative ruler ticks; readable labels use `--tzp-ink-muted` or lighter.
+- Fonts: `"Geist", "Inter", -apple-system, …` and `"Geist Mono", "JetBrains Mono", ui-monospace, …`. No web fonts are downloaded.
+- Aperture: 1px `#232c40` bezel, 14px radius, inset 20px on desktop (10px ≤ 900px, 6px ≤ 360px), four corner registration brackets (inline SVG, decorative), overhead wash, vignette, four nested chamber ribs, corner convergence lines and a 24px dot backplane.
+- Focal plane: gradient fill, 1px `#384563` border, top specular line, 2px accent bar at the left, deep shadow. Receding planes step down in fill, opacity (0.84 / 0.60 / 0.36) and radius (13 / 12 / 11px). No blur filters.
+- `<meta name="color-scheme" content="dark">` and `<meta name="theme-color" content="#0b0f19">`.
+
+## A.4 Header and footer
+
+- Left: brand mark + `TZP.ca` + `INC.`, linking to `index.html`, accessible name `TZP.ca Inc.`.
+- Centre nav: `Overview` (`index.html#overview`), `Projects` (`index.html#projects`), `Build Log` (`index.html#build-log`), `Architecture` (`index.html#exhibit`, focuses the Exhibit Bay), `GitHub ↗` (`https://github.com/tzpca`). The active plane link gets `aria-current="location"`; on `blog.html`, `Build Log` gets `aria-current="page"`.
+- Right: `Parallax · Eye-Track` pill with `OPT-IN` badge, `aria-disabled="true"`, title "Local eye tracking arrives in the next update"; it does nothing and never requests camera access. `Flat 2D` toggle with `aria-pressed`.
+- Footer: `GitHub` link and the `#sync-status` timestamp only. No LinkedIn, Credly or email.
+
+## A.5 Planes
+
+| Index | Resting Z | Plane | Content |
+| --- | --- | --- | --- |
+| 0 | 0.00 | Overview | `TZP.ca Inc.`, curated subtitle and intro, `01 / ACTIVE PUBLIC REPOSITORIES (TZPCA)` with sync label, the two curated cards, `Step into Build Log Stack ↓`, `View All Projects →`, `FLUSH READING PLANE · 0° SKEW`. |
+| 1 | -1.00 | Build Log | `Blog`, blog intro, latest 3 posts or the exact empty state, `Open Full Blog →`. |
+| 2 | -2.00 | Projects Directory | `Projects`, projects intro, all merged public repositories. |
+| 3 | -3.00 | Architecture | `Architecture`, short factual description of how the site is built, feature list, `Focus Exhibit Bay ↗`, `GitHub ↗`. |
+
+Sync label: `SYNCED WITH GITHUB` after a successful live sync (network or fresh cache), otherwise `SAVED PROJECT DATA`.
+
+Project cards: status dot + `Active`/`Quiet` (shown uppercase with CSS), language chip, title, full description, `Updated <date>` (UTC), `Live Site ↗` and `GitHub Repo ↗` (arrows `aria-hidden`; accessible names `Live Site: <title>` / `GitHub Repo: <title>`).
+
+Each plane header row is a `<button class="plane-handle">` with a name such as `Bring Build Log to the front`; it is disabled and hidden from assistive tech when the plane is active or slid away.
+
+## A.6 Stage geometry and layout modes
+
+- `<html>` gets `stage-ready` and `data-layout="stage|stacked"` from `depth-stack.js`. Without JavaScript the default is the stacked document flow.
+- **Stage** (viewport wider than 900px, not flat): `.stage` has `perspective: 1400px`. Stack on the left (~55%), Exhibit Bay on the right at `translateZ(-145px)` (the Z = -1.20 look). Non-looping model: relative depth `d = index - active`; planes before the active one slide up and fade (`data-depth="past"`, hidden, `inert`); planes after it recede up and to the left so their header rows peek out above the focal plane. Offsets: d1 `translate3d(-20px, -64px, -120px)`, d2 `(-38px, -132px, -265px)`, d3 `(-54px, -204px, -440px)`. Transition 520ms `cubic-bezier(.22, 1, .36, 1)`. The active plane has no transform.
+- Non-active plane bodies are `inert` (fallback: `aria-hidden` + `tabindex="-1"`), so their links cannot be reached by Tab or pointer; only the header handle is interactive.
+- On short desktop viewports (height ≤ 900px) the Overview spacing is tightened so its call-to-action row fits; if a plane's content still overflows it scrolls inside the plane.
+- **Stacked** (≤ 900px, Flat 2D, `prefers-reduced-motion: reduce` before a manual choice, no JS): no transforms; sections in reading order — Overview, Exhibit Bay, Build Log, Projects Directory, Architecture. The Z-depth rail moves to the top as a sticky pill switcher (`0.0 Overview`, `-1.0 Build Log`, `-2.0 Projects`, `-3.0 Architecture`) that scrolls to the section (instant with reduced motion) and highlights the section in view via `IntersectionObserver`. Wheel/touch/keyboard plane stepping is off.
+
+## A.7 Navigation inputs (stage layout)
+
+- Bottom rail `Z-DEPTH NAV` buttons `0.0`, `-1.0`, `-2.0`, `-3.0` (`aria-label` Overview / Build Log / Projects Directory / Architecture, `aria-current="true"` on the active one) and the left ruler ticks `0`, `-1`, `-2`, `-3`.
+- Click a receding plane header; header nav links; Overview CTAs.
+- Wheel over the stack: one plane per gesture (threshold 40, 600ms lock). If the active plane's content can still scroll in that direction it scrolls first. At the first/last plane the wheel is not captured.
+- Vertical touch swipe ≥ 48px.
+- Keyboard: `↑`/`↓`, `PageUp`/`PageDown`, `1`–`4`, `Home`, `Escape` (closes a focused Exhibit Bay first, otherwise returns to plane 0). Ignored in inputs or with Ctrl/Meta/Alt.
+- URL hash via `history.replaceState`: `#overview`, `#build-log`, `#projects`, `#architecture`; `#blog` is an alias of `#build-log`; `#exhibit` opens with the Exhibit Bay focused. The hash is honoured on load.
+- Plane changes are announced in a visually hidden polite live region (`Build Log, plane 2 of 4`); keyboard and rail changes move focus to the active plane heading.
+
+## A.8 Flat 2D
+
+`tzp.flat2d` in `localStorage` (`"1"`/`"0"`). With no stored choice, `prefers-reduced-motion: reduce` starts flat. A manual choice always wins and is remembered. The preference is shared by `index.html` and `blog.html`. In flat mode the chamber ribs are faint and trace animations stop.
+
+## A.9 Exhibit Bay
+
+- Frame labels: `EXHIBIT 04 · AGENT WORKFLOW v2`, `Z = -1.20 · FOCUS ↗` (becomes `Z = 0.00 · FOCUSED` with a `Close` button), `HOSTED SCHEMATIC · MULTI-AGENT BUILD PIPELINE`, `DEPTH LAYERS: NODES Z 0.0 · TRACES Z -0.15 · DOT GRID Z -0.35`, footer note and `LIVE MONITOR READY` with a 6px pip.
+- Inline SVG (`viewBox="0 0 800 600"`, `role="group"`, `aria-label="Multi-agent build pipeline schematic"`) built with `createElementNS`, inside a `preserve-3d` wrapper with `perspective: 900px`: dot grid at `translateZ(-35px)`, traces at `-15px`, nodes at `0`.
+- All 9 nodes from the JSON are rendered on the 4×3 grid. Display labels: `gd` Design / SVG / Visuals, `curator` Curator / Digest, `human` Human / Owner, `pm` Project TZP / Orchestrator, `planner` Planner / Spec & Tasks, `code` Code / Builder, `procurement` Procurement / Sources · Docs, `test` Test / QA / Verify Gate, `ci` CI / CD / Deploy. No personal name is shown.
+- 21 edges: orthogonal elbow connectors from side midpoints, edge colour, dashed when `dashed`; solid edges get a slow flow animation (off in flat/reduced motion). Edge labels appear when focused. Pairs of edges between the same two nodes are offset so both are visible.
+- Each node has an HTML `<button>` overlay with visually hidden text (label, subtitle, category, status). Hover or focus shows a small detail card. On touch layouts the buttons' hit area is extended vertically into the row gaps.
+- Focus: `FOCUS ↗`, a click on the bay frame (not on a node), the `Architecture` nav item, the `Focus Exhibit Bay ↗` button, or `#exhibit` on load. In stage layout the bay moves to the centre at Z 0 and the stack dims and becomes `inert`. `Close` or `Escape` returns it to rest and restores focus to the opener. In stacked layout it expands in place.
+- If the JSON fails, the static SVG fallback image stays; otherwise `Schematic unavailable.`.
+
+### Live-monitor-ready API
+
+```js
+window.TZPExhibit = {
+  ready,                        // Promise, resolves when rendered
+  updateNodeStatus(nodeId, state), // "idle" | "active" | "waiting" | "done"; false for unknown id/state
+  getNodeStatus(nodeId),
+  resetStatuses(),
+  setMonitorState(state),       // "ready" | "live" | "offline"
+  focus(), close(), isFocused()
+};
+```
+
+State is stored as `data-state` on the node group: idle/done green pip, active blue pip with soft pulse, waiting amber pip. Changes dispatch `CustomEvent("tzp:exhibit-status", { detail: { nodeId, state } })`. All nodes start `idle`; there is no network feed in this batch.
+
+## A.10 HSK display guard
+
+Zero visible or accessible `HSK` / `汉语水平考试` (case-insensitive) in rendered text, `aria-label`, `title`, `alt` or `document.title`. The repository slug appears only inside `href` values. Curated entries always show their curated title and description. For discovered repositories, a description matching `/hsk|汉语水平考试/i` is omitted, and a matching derived title has the token removed with separators collapsed (or becomes `Chinese Practice Lessons` if it is the curated lessons repository). The static HTML uses the curated text.
+
+## A.11 Blog
+
+Same dark header and footer, content on one focal plane. `<h1>Blog</h1>`, intro, `All` / `Build Log` / `Research` filters (`aria-pressed`, `?category=`), empty states, `?post=<slug>` article view with `← Back to blog`, body blocks, `Sources & Attributions`, `Post not found.`, document titles. `data/posts.json` stays `{ "schemaVersion": 1, "posts": [] }`.
+
+## A.12 Invariants
+
+Vanilla HTML/CSS/JS; DOM APIs only (`textContent`, `createElement`, `createElementNS`; CSS custom properties via `style.setProperty`); no inline styles, scripts or handlers; relative paths for `/tzp.ca/`; `.nojekyll`; no `CNAME`; no `.github/`; the only third-party request is the public GitHub API call on `index.html`.
+
+### Implementation notes
+
+- Branch name `feat/architectural-stage-v1` (the spec suggested `feat/architectural-stage`).
+- The receding-plane offsets are larger than the spec's starting values so each receding header row is visible above the next; the depth (z) values are unchanged, so the 0.92 / 0.84 / 0.76 scale steps are kept.
+- At 1280×800 the Overview call-to-action row sits at the bottom edge of the focal plane; at taller viewports it has room below.
+
+---
+
+# Part B — Previous landing page and blog specification (reference)
+
 # Design specification: TZP.ca Inc. landing page and blog
 
 Target repository: `tzpca/tzp.ca` (default branch `main`)

@@ -1,0 +1,326 @@
+{
+  "title": "Agent Build Workflow v2",
+  "subtitle": "Agents · Optimal build pipeline",
+  "theme": "dark",
+  "showTitle": false,
+  "layout": {
+    "columnGap": 260,
+    "rowGap": 190
+  },
+  "nodes": [
+    {
+      "id": "gd",
+      "col": 1,
+      "row": 0,
+      "category": "GRAPHICS",
+      "color": "#f472b6",
+      "icon": "file",
+      "title": "Graphic Designer",
+      "subtitle": "Vector Art · Graphics · Assets",
+      "status": "green"
+    },
+    {
+      "id": "curator",
+      "col": 3,
+      "row": 0,
+      "category": "VERBIAGE",
+      "color": "#a78bfa",
+      "icon": "mail",
+      "title": "Curator",
+      "subtitle": "Verbiage · Copy · Wording",
+      "status": "green"
+    },
+    {
+      "id": "human",
+      "col": 0,
+      "row": 1,
+      "category": "HUMAN",
+      "color": "#fbbf24",
+      "icon": "user",
+      "title": "Human",
+      "subtitle": "User / Owner · Requests · Goals",
+      "status": "green"
+    },
+    {
+      "id": "pm",
+      "col": 1,
+      "row": 1,
+      "category": "PROJECT MANAGER",
+      "color": "#818cf8",
+      "icon": "bot",
+      "title": "Project Manager",
+      "subtitle": "Intake · Spec · Fast vs Full Path",
+      "status": "green",
+      "highlight": true
+    },
+    {
+      "id": "planner",
+      "col": 2,
+      "row": 1,
+      "category": "PLANNING",
+      "color": "#22d3ee",
+      "icon": "cpu",
+      "title": "Code Planner",
+      "subtitle": "Tech Plan · Acceptance Criteria · Review",
+      "status": "green"
+    },
+    {
+      "id": "code",
+      "col": 3,
+      "row": 1,
+      "category": "ENGINEERING",
+      "color": "#34d399",
+      "icon": "code",
+      "title": "Code",
+      "subtitle": "Code · Unit Tests · Quick Edits",
+      "status": "green"
+    },
+    {
+      "id": "procurement",
+      "col": 0,
+      "row": 2,
+      "category": "SHARED SERVICE",
+      "color": "#fb923c",
+      "icon": "cart",
+      "title": "Procurement",
+      "subtitle": "Sources · Libraries · Docs",
+      "status": "green"
+    },
+    {
+      "id": "test",
+      "col": 2,
+      "row": 2,
+      "category": "QUALITY",
+      "color": "#a78bfa",
+      "icon": "check",
+      "title": "Test (QA)",
+      "subtitle": "Black-Box Tests · Preview QA · Sign-Off",
+      "status": "green"
+    },
+    {
+      "id": "ci",
+      "col": 3,
+      "row": 2,
+      "category": "AUTOMATION",
+      "color": "#38bdf8",
+      "icon": "zap",
+      "title": "CI / GitHub Actions",
+      "subtitle": "Build · Auto Tests · Secret Scan · Preview",
+      "status": "green"
+    }
+  ],
+  "edges": [
+    {
+      "from": "human",
+      "to": "pm",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "#fbbf24",
+      "label": "Requests / goals",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "pm",
+      "to": "human",
+      "fromSide": "left",
+      "toSide": "right",
+      "color": "#fbbf24",
+      "label": "Final result",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "pm",
+      "to": "planner",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "#818cf8",
+      "label": "Full feature spec",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "planner",
+      "to": "pm",
+      "fromSide": "left",
+      "toSide": "right",
+      "color": "#22d3ee",
+      "label": "Final report / escalations",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "planner",
+      "to": "code",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "#22d3ee",
+      "label": "Spec & plan",
+      "labelAnchor": [
+        0,
+        -25
+      ]
+    },
+    {
+      "from": "code",
+      "to": "planner",
+      "fromSide": "left",
+      "toSide": "right",
+      "color": "#34d399",
+      "label": "PR / escalations",
+      "labelAnchor": [
+        0,
+        25
+      ]
+    },
+    {
+      "from": "pm",
+      "to": "code",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "color": "#fbbf24",
+      "dashed": true,
+      "label": "Fast path ↔ (quick edits)"
+    },
+    {
+      "from": "planner",
+      "to": "test",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "color": "#a78bfa",
+      "label": "Acceptance criteria"
+    },
+    {
+      "from": "code",
+      "to": "ci",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "color": "#38bdf8",
+      "label": "PR push (build & test)",
+      "labelAnchor": [
+        -100,
+        0
+      ]
+    },
+    {
+      "from": "ci",
+      "to": "code",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "#38bdf8",
+      "label": "Pass / fail + preview",
+      "labelAnchor": [
+        100,
+        0
+      ]
+    },
+    {
+      "from": "ci",
+      "to": "test",
+      "fromSide": "left",
+      "toSide": "right",
+      "color": "#38bdf8",
+      "label": "Preview & test run",
+      "labelAnchor": [
+        0,
+        34
+      ]
+    },
+    {
+      "from": "test",
+      "to": "code",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "#fb7185",
+      "label": "Fixes (max 3x)",
+      "labelAnchor": [
+        -72,
+        0
+      ]
+    },
+    {
+      "from": "test",
+      "to": "planner",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "#34d399",
+      "label": "Independent QA pass"
+    },
+    {
+      "from": "pm",
+      "to": "gd",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "#f472b6",
+      "label": "Graphics ↔",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "planner",
+      "to": "gd",
+      "fromSide": "top",
+      "toSide": "right",
+      "color": "#f472b6",
+      "dashed": true,
+      "label": "Graphics ↔"
+    },
+    {
+      "from": "pm",
+      "to": "curator",
+      "fromSide": "top",
+      "toSide": "left",
+      "color": "#a78bfa",
+      "dashed": true,
+      "label": "Verbiage ↔",
+      "labelAnchor": [
+        -330,
+        -25
+      ]
+    },
+    {
+      "from": "gd",
+      "to": "procurement",
+      "fromSide": "top",
+      "toSide": "left",
+      "color": "#fb923c",
+      "dashed": true,
+      "label": "Graphic sources"
+    },
+    {
+      "from": "planner",
+      "to": "procurement",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "color": "#fb923c",
+      "dashed": true,
+      "label": "Research & docs",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "code",
+      "to": "procurement",
+      "fromSide": "right",
+      "toSide": "bottom",
+      "color": "#fb923c",
+      "dashed": true,
+      "label": "Libs & deps",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "test",
+      "to": "procurement",
+      "fromSide": "bottom",
+      "toSide": "right",
+      "color": "#fb923c",
+      "dashed": true,
+      "label": "Docs & refs",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "planner",
+      "to": "curator",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "#a78bfa",
+      "label": "Verbiage ↔",
+      "labelAnchor": "edge"
+    }
+  ]
+}

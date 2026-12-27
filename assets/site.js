@@ -160,7 +160,73 @@
     return li;
   }
 
+
+  /* ---- Flat 2D preference (shared by index.html and blog.html) ---- */
+  var FLAT_KEY = "tzp.flat2d";
+  var flatListeners = [];
+
+  function readFlatChoice() {
+    try {
+      var v = localStorage.getItem(FLAT_KEY);
+      return v === "1" ? true : v === "0" ? false : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function isFlat() {
+    return document.documentElement.getAttribute("data-flat") === "true";
+  }
+
+  function applyFlat(flat) {
+    if (flat) document.documentElement.setAttribute("data-flat", "true");
+    else document.documentElement.removeAttribute("data-flat");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-flat-toggle]"), function (b) {
+      b.setAttribute("aria-pressed", flat ? "true" : "false");
+    });
+  }
+
+  function setFlat(flat, remember) {
+    applyFlat(!!flat);
+    if (remember) {
+      try { localStorage.setItem(FLAT_KEY, flat ? "1" : "0"); } catch (e) { /* ignore */ }
+    }
+    flatListeners.forEach(function (fn) {
+      try { fn(!!flat); } catch (e) { /* ignore */ }
+    });
+    try {
+      document.dispatchEvent(new CustomEvent("tzp:flat-change", { detail: { flat: !!flat } }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function initFlat() {
+    var choice = readFlatChoice();
+    applyFlat(choice === null ? prefersReducedMotion() : choice);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-flat-toggle]"), function (b) {
+      b.addEventListener("click", function () { setFlat(!isFlat(), true); });
+    });
+    if (typeof window.matchMedia === "function") {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var onChange = function () {
+        if (readFlatChoice() === null) setFlat(mq.matches, false);
+      };
+      if (typeof mq.addEventListener === "function") mq.addEventListener("change", onChange);
+      else if (typeof mq.addListener === "function") mq.addListener(onChange);
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initFlat);
+  else initFlat();
+
   window.TZP = {
+    isFlat: isFlat,
+    setFlat: setFlat,
+    prefersReducedMotion: prefersReducedMotion,
+    onFlatChange: function (fn) { if (typeof fn === "function") flatListeners.push(fn); },
     OWNER: OWNER,
     REPO_NAME_RE: REPO_NAME_RE,
     CATEGORIES: CATEGORIES,
