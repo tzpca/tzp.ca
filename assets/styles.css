@@ -1146,3 +1146,109 @@ html[data-layout="stage"] .plane[data-depth="0"] { translate: 0 0; }
   html[data-layout="stage"] .plane[data-plane="overview"] .plane-note { font-size: 10px; letter-spacing: 0.04em; }
   html[data-layout="stage"] .plane[data-plane="overview"] .plane-actions .btn { padding-inline: 12px; flex: none; }
 }
+
+/* ---------- PR #4: mobile eye tracking + 3D demo ---------- */
+
+/* Hidden inline camera preview used by the local tracker (kept in the DOM for iOS Safari) */
+.eye-video {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0.01;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.eye-readout, .eye-diag, .eye-chip, [data-eye-readout], [data-eye-diag] {
+  font-variant-numeric: tabular-nums;
+}
+.eye-readout { margin: 0 0 6px; font-family: var(--mono); font-size: 12.5px; color: #a5b4fc; }
+.eye-diag { margin: 0 0 8px; font-family: var(--mono); font-size: 11.5px; color: #94a3b8; }
+.eye-readout[hidden], .eye-diag[hidden] { display: none; }
+.eye-demo-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 10px;
+  color: #a5b4fc;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+.eye-demo-link:hover { text-decoration: underline; }
+
+/* Mobile status chip (stacked layout, while tracking) */
+.eye-chip {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  max-width: calc(100vw - 28px);
+  padding: 6px 12px;
+  border: 1px solid #2a3550;
+  border-radius: 999px;
+  background: rgba(15, 20, 34, 0.88);
+  color: #e2e8f0;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.eye-chip[hidden] { display: none; }
+.eye-chip[data-eye-state="tracking"] .eye-status-dot { background: #34d399; }
+.eye-chip[data-eye-state="lost"] .eye-status-dot { background: #fbbf24; }
+.eye-chip[data-eye-state="loading"] .eye-status-dot { background: #fbbf24; }
+.eye-chip[data-eye-state="paused"] .eye-status-dot { background: #f59e0b; }
+@media (min-width: 901px) {
+  html[data-layout="stage"] .eye-chip { display: none; }
+}
+
+/* Mobile chamber pinned to the viewport */
+.stage-gl.stage-gl-fixed {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 0;
+}
+
+@media (max-width: 900px) {
+  /* Let the viewport-pinned chamber show through the aperture on stacked layouts */
+  html[data-webgl="on"]:not([data-flat="true"]) .aperture { background: transparent; }
+  html[data-webgl="on"]:not([data-flat="true"]) body { background: #0b0f19; }
+
+  html[data-eye="on"]:not([data-flat="true"]) .plane,
+  html[data-eye="on"]:not([data-flat="true"]) .exhibit-bay,
+  html[data-eye="on"]:not([data-flat="true"]) .blog-plane {
+    background: linear-gradient(180deg, rgba(20, 25, 38, 0.72), rgba(16, 21, 33, 0.72));
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  html[data-eye="on"]:not([data-layout="stage"]) .plane {
+    translate: calc(var(--eye-x) * 10px) calc(var(--eye-y) * 10px);
+    box-shadow: calc(var(--eye-x) * -8px) calc(var(--eye-y) * -8px + 20px) 50px rgba(0, 0, 0, 0.55);
+  }
+  html[data-eye="on"]:not([data-layout="stage"]) .project-card { translate: calc(var(--eye-x) * 6px) calc(var(--eye-y) * 6px); }
+  html[data-eye="on"]:not([data-layout="stage"]) .exhibit-bay .layer-dots { translate: calc(var(--eye-x) * 4px) calc(var(--eye-y) * 4px); }
+  html[data-eye="on"]:not([data-layout="stage"]) .exhibit-bay .layer-traces { translate: calc(var(--eye-x) * 9px) calc(var(--eye-y) * 9px); }
+  html[data-eye="on"]:not([data-layout="stage"]) .exhibit-bay .layer-nodes { translate: calc(var(--eye-x) * 14px) calc(var(--eye-y) * 14px); }
+  html[data-eye="on"]:not([data-layout="stage"]) .blog-plane { translate: calc(var(--eye-x) * 10px) calc(var(--eye-y) * 10px); }
+  html[data-eye="on"]:not([data-layout="stage"]) .css-chamber { translate: calc(var(--eye-x) * -12px) calc(var(--eye-y) * -12px); }
+
+  .nav-list a[data-nav="demo"] { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane, .project-card, .blog-plane, .exhibit-bay .exhibit-layer, .css-chamber { translate: 0 0; }
+}
+html[data-flat="true"] .plane,
+html[data-flat="true"] .project-card,
+html[data-flat="true"] .blog-plane,
+html[data-flat="true"] .exhibit-bay .exhibit-layer { translate: 0 0; }

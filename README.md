@@ -12,6 +12,7 @@ The full design is documented in [DESIGN.md](DESIGN.md).
 
 - `index.html` — landing page: hero, **Projects** grid and a **Blog** preview.
 - `blog.html` — blog list with category filters (`All`, `Build Log`, `Research`), and an article view at `blog.html?post=<slug>`.
+- `demo.html` — 3D Off-Axis Demo: a full-viewport recessed grid chamber ("fish tank VR") that shifts with the mouse, a touch drag, or optional local camera tracking.
 
 ## File layout
 
@@ -20,13 +21,18 @@ The full design is documented in [DESIGN.md](DESIGN.md).
 ├── .nojekyll
 ├── index.html
 ├── blog.html
+├── demo.html
 ├── README.md
 ├── DESIGN.md
 ├── assets/
 │   ├── styles.css     shared styles
 │   ├── site.js        shared helpers (DOM, dates, footer timestamp, post validation)
 │   ├── projects.js    landing page: projects grid, live sync, blog preview
-│   └── blog.js        blog page: filters, list, article view
+│   ├── blog.js        blog page: filters, list, article view
+│   ├── stage-webgl.js WebGL recessed chamber + off-axis frustum + eye state
+│   ├── eye-tracker.js opt-in local eye/head tracking (site pages and demo)
+│   ├── demo-stage.js  3D Off-Axis Demo scene and mouse/touch input
+│   └── demo.css       3D Off-Axis Demo styles
 └── data/
     ├── projects.json  static fallback + curated project metadata
     └── posts.json     { "schemaVersion": 1, "posts": [] }
@@ -131,3 +137,30 @@ Then open <http://localhost:8000/>. All internal links and asset paths are relat
 - **Status line.** The bottom-right status reads `OFF-AXIS FRUSTUM READY · 60 FPS` when the WebGL chamber runs, `CSS DEPTH STAGE` otherwise, `EYE TRACKING · LOCAL` / `EYE TRACKING · FACE LOST` while tracking, and `FLAT 2D` in Flat 2D or reduced motion.
 - **Overview at 1280×800.** The Overview focal card has more breathing room: its action buttons and the `FLUSH READING PLANE · 0° SKEW` note share one row about 18px above the card's bottom edge.
 - New files: `assets/stage-webgl.js`, `assets/eye-tracker.js`.
+
+## Mobile eye tracking fix and 3D Off-Axis Demo (PR #4)
+
+### Why mobile eye tracking showed no motion
+
+On phones the camera and MediaPipe ran, but nothing moved, for four reasons:
+
+1. `stage-webgl.js` treated every viewport 900px wide or less as static: `animate()` was false, so `setEye()` and the frame loop reset every eye position to neutral.
+2. All eye-driven CSS shifts were scoped to `html[data-layout="stage"]`, and the stacked mobile layout hid the status readout.
+3. The mobile WebGL chamber was sized to the whole stacked page (about 368 × 3400px, `halfW ≈ 0.11`) instead of the screen, and scrolled away with it.
+4. Opaque cards covered the chamber, and desktop shift amounts were too small to notice on a phone.
+
+### What changed
+
+- **Eye mode animates on mobile.** `motionAllowed()` returns true while eye tracking is active, on desktop and mobile. The default camera-off mobile view stays still. When tracking stops, the eye returns to neutral.
+- **Viewport-pinned mobile chamber.** On stacked layouts the canvas moves to `<body>` with `position: fixed; inset: 0`, and the renderer and `halfW` use the viewport size (`halfW ≈ 0.46` at 390×844). It updates on resize, orientation change and `visualViewport` resize. On mobile, eye-tracking offsets are multiplied by 1.35 before clamping. `html[data-eye="on"]` is set while tracking, and `window.TZPStage.getDebug()` reports mode, layout, eye, `halfW`, projection offsets and canvas size.
+- **Visible mobile depth while tracking.** At 900px and below, while tracking is on and Flat 2D is off, cards become slightly translucent (72% alpha) so the chamber shows through. Planes and the blog plane shift by 10px, project cards by 6px, and the Exhibit Bay layers by 4px (dots), 9px (traces) and 14px (nodes), using `--eye-x` / `--eye-y`. If WebGL is unavailable, the CSS chamber shifts the opposite way. A fixed status chip at the bottom-left shows the live status and coordinates; tapping it opens the Eye-Track panel. Flat 2D and reduced motion disable all of this.
+- **iOS Safari and diagnostics.** The hidden camera `<video>` is attached to the page (`playsinline`, `webkit-playsinline`, `muted`, `autoplay`, explicit `play()`), and tracking waits until `readyState >= 2` and `videoWidth > 0`, failing with “Camera started, but no video frames arrived. Close and reopen the camera.” after 8 s. Frames are skipped until the video time advances, and inference timestamps strictly increase. If `detectForVideo` throws three times in a row on the GPU delegate, the landmarker is recreated on CPU; if CPU also fails, tracking stops with `Tracker error: <message>`. Load failures name the step: tracking library, WebAssembly engine, or face model.
+- **Live readout.** Status values: `Off`, `Loading tracker…`, `Waiting for face…`, `Calibrating… hold still`, `Tracking`, `No face detected`, `Paused`, `Camera unavailable`, `Tracker error`. While a face is tracked, the panel shows `Eye (x, y, z)` and the chip shows `Tracking (x, y, z)` with smoothed normalized values, updated at most 5 times per second. A `Frames analysed: N · Faces: M` line helps diagnose phones. The pill badge reads `ON`, or `NO FACE` when no face is detected.
+
+### 3D Off-Axis Demo (`demo.html`)
+
+- `assets/demo-stage.js` builds a Three.js 0.170.0 grid chamber down to z = −6 with depth targets: a back-wall ring and grid, a wireframe cube at z = −4.5, a wireframe octahedron at z = −3.0, two target rings at z = −1.8, and a near ring slightly in front of the glass (z = +0.25). It uses the same off-axis frustum formula as the site.
+- The HUD shows the tracker status, the live `Eye (x, y, z)` readout, the input mode, frame counters, `Start Camera` / `Stop Camera` / `Recenter`, the privacy sentence with a “100% local in-browser” tag, and `← Back to Overview`.
+- Camera off: mouse movement (desktop) or touch drag (mobile) moves the viewpoint; releasing a drag eases back to neutral. Camera on: the same local eye tracker as the site, opt-in only. Flat 2D or reduced motion shows one static neutral view. If Three.js or WebGL is unavailable, a CSS fallback chamber is shown and the HUD stays usable.
+- Links: `3D Demo` in the header of `index.html`, `blog.html` and `demo.html` (marked `aria-current="page"` on the demo), and `Open 3D Demo →` in the Eye-Track panel.
+- No gyroscope or device-orientation input is used anywhere.
