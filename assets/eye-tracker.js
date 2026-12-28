@@ -45,7 +45,8 @@
   var calib = null; /* { iod0, sx0, my0, yaw0, pitch0, vw, vh } in memory only */
   /* Runtime tuning (PR #7). Defaults reproduce PR #6 exactly; only the demo Tuning panel changes them. */
   var tuning = { xyGain: 4.4, zGain: 0.35, headTurnBlend: 0.0 };
-  var TUNING_RANGE = { xyGain: [1.0, 12.0], zGain: [0.0, 1.5], headTurnBlend: [0.0, 1.5] };
+  var ipdNormalize = false; /* opt-in (demo): scale X/Y midpoint displacement by iod0 / iod */
+  var TUNING_RANGE = { xyGain: [0.5, 16.0], zGain: [0.0, 3.0], headTurnBlend: [0.0, 3.0] };
   var recalibrate = false;
   var session = 0; /* increments on every stop to cancel pending starts */
   var lastReadoutAt = 0;
@@ -633,8 +634,10 @@
     /* Raw per-detection mapping: the only smoothing stage is the render loop (TAU 60 ms). */
     var hw = halfW();
     var xSpan = Math.max(hw, 1.0); /* portrait: scale horizontal travel by HALF_H = 1, not by the narrow halfW */
-    var ex = (sx - calib.sx0) * tuning.xyGain * xSpan;
-    var ey = -(my - calib.my0) * tuning.xyGain;
+    var ipdScale = 1;
+    if (ipdNormalize) ipdScale = Math.min(6, calib.iod0 / Math.max(0.015, iodN));
+    var ex = (sx - calib.sx0) * ipdScale * tuning.xyGain * xSpan;
+    var ey = -(my - calib.my0) * ipdScale * tuning.xyGain;
     var turn = headTurn(best, mx, my, vw, vh);
     if (turn && (calib.yaw0 === null || calib.yaw0 === undefined || calib.pitch0 === null || calib.pitch0 === undefined)) {
       /* Nose was unavailable at calibration: take the baseline from the first tracked frame that has it. */
@@ -680,14 +683,16 @@
   }
 
   function getTuning() {
-    return { xyGain: tuning.xyGain, zGain: tuning.zGain, headTurnBlend: tuning.headTurnBlend };
+    return { xyGain: tuning.xyGain, zGain: tuning.zGain, headTurnBlend: tuning.headTurnBlend, ipdNormalize: ipdNormalize };
   }
+  /* Updates tuning only; never touches calib. */
   function setTuning(partial) {
     if (partial && typeof partial === "object") {
       Object.keys(TUNING_RANGE).forEach(function (k) {
         var v = partial[k];
         if (typeof v === "number" && isFinite(v)) tuning[k] = clampT(v, TUNING_RANGE[k][0], TUNING_RANGE[k][1]);
       });
+      if (typeof partial.ipdNormalize === "boolean") ipdNormalize = partial.ipdNormalize;
     }
     return getTuning();
   }
@@ -707,9 +712,10 @@
 
   window.TZPEyeTracker = {
     setTuning: setTuning,
+    setConfig: setTuning,
     getTuning: getTuning,
     getCalibration: getCalibration,
-    defaults: Object.freeze({ xyGain: 4.4, zGain: 0.35, headTurnBlend: 0.0 })
+    defaults: Object.freeze({ xyGain: 4.4, zGain: 0.35, headTurnBlend: 0.0, ipdNormalize: false })
   };
 
   /* ---------- Wiring ---------- */
