@@ -207,3 +207,7 @@ JavaScript-only change to `assets/demo-stage.js`; no HTML or CSS files changed.
 ## Demo Static / Floating switch
 
 `demo.html` has a **Static / Floating** switch under the demo controls. Static is the default and shows the anchored lit solids on depth stalks. Floating hides them and shows a slow stream of lit faceted solids drifting from the back of the chamber toward the glass, fading in at the back and out near the glass; head, mouse and touch perspective stay active. The choice is not saved and resets to Static on reload. With reduced motion or Flat 2D, Floating runs at half speed only if chosen explicitly.
+
+## Demo Hide controls
+
+`demo.html` has a **Hide** button at the top-right of the demo controls card. It hides the whole card (and closes the Tuning panel if open) and shows a small **Controls** button in the bottom-right corner; pressing **Controls** brings the card back. Hiding never stops the camera, resets calibration, changes Static / Floating, or changes Tuning values. The card is always shown again on reload.
