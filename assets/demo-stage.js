@@ -911,6 +911,8 @@
 
 
   /* ---------- Hide HUD / Controls pill ---------- */
+  var setHudHidden = function () {};
+
   function initHudVisibility() {
     var hud = document.getElementById("demo-hud");
     var hideBtn = document.querySelector("[data-hud-hide]");
@@ -940,7 +942,102 @@
       hideBtn.focus();
     });
 
+    setHudHidden = function (hidden) {
+      if (hidden && tunePanel && !tunePanel.hidden) {
+        tunePanel.hidden = true;
+        if (tuneToggle) tuneToggle.setAttribute("aria-expanded", "false");
+      }
+      setHudVisible(!hidden);
+    };
+
     setHudVisible(true); /* always visible on load; never persisted */
+  }
+
+  /* ---------- Fullscreen toggle ---------- */
+  function initFullscreen() {
+    var btn = document.querySelector("[data-fullscreen-toggle]");
+    if (!btn) return;
+    var fsRoot = document.documentElement;
+    var fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen);
+    var active = false;
+    var native = false;
+
+    function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+
+    function syncButton() {
+      btn.textContent = active ? "Exit Fullscreen" : "Fullscreen";
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+
+    function apply(on) {
+      active = on;
+      fsRoot.classList.toggle("demo-fullscreen", on);
+      syncButton();
+      setHudHidden(on);
+      requestAnimationFrame(function () { resize(); });
+    }
+
+    function enterFallback() {
+      native = false;
+      apply(true);
+    }
+
+    function enter() {
+      if (!fsSupported) { enterFallback(); return; }
+      var req = fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen;
+      try {
+        var ret = req.call(fsRoot);
+        if (ret && typeof ret.then === "function") {
+          ret.then(function () {
+            native = !!fsElement();
+            if (!active) apply(true);
+          }, function () { enterFallback(); });
+        } else {
+          native = true;
+          if (!active) apply(true);
+        }
+      } catch (e) {
+        enterFallback();
+      }
+    }
+
+    function exit() {
+      if (native && fsElement()) {
+        var ex = document.exitFullscreen || document.webkitExitFullscreen;
+        try {
+          var ret = ex ? ex.call(document) : null;
+          if (ret && typeof ret.catch === "function") ret.catch(function () { native = false; apply(false); });
+        } catch (e) {
+          native = false;
+          apply(false);
+        }
+        return; /* fullscreenchange finishes the exit */
+      }
+      native = false;
+      apply(false);
+    }
+
+    function onFsChange() {
+      if (fsElement()) {
+        native = true;
+        if (!active) apply(true);
+        else requestAnimationFrame(function () { resize(); });
+      } else if (native || active) {
+        native = false;
+        if (active) apply(false);
+        else resize();
+      } else {
+        resize();
+      }
+    }
+
+    btn.addEventListener("click", function () { if (active) exit(); else enter(); });
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && active && !native) exit();
+    });
+    syncButton();
   }
 
   function init() {
@@ -952,6 +1049,7 @@
     initTuningPanel();
     initSceneToggle();
     initHudVisibility();
+    initFullscreen();
     startWebGL();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
