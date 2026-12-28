@@ -203,3 +203,7 @@ JavaScript-only change to `assets/demo-stage.js`; no HTML or CSS files changed.
 - **Copy Settings** copies a JSON object with `tuning`, `calib` (the current calibration snapshot) and `viewport`, which you can paste back when reporting tuning. If the clipboard is unavailable, a selectable read-only text box shows the same JSON; **Show settings text** reveals it manually.
 - Changing sliders, copying or resetting never resets the camera calibration. When `maxRange` is above 1, the HUD readout still displays X/Y within ±1.
 - The main site (`index.html`, `blog.html`) is unchanged and keeps the PR #6 defaults.
+
+## Demo Static / Floating switch
+
+`demo.html` has a **Static / Floating** switch under the demo controls. Static is the default and shows the anchored lit solids on depth stalks. Floating hides them and shows a slow stream of lit faceted solids drifting from the back of the chamber toward the glass, fading in at the back and out near the glass; head, mouse and touch perspective stay active. The choice is not saved and resets to Static on reload. With reduced motion or Flat 2D, Floating runs at half speed only if chosen explicitly.
