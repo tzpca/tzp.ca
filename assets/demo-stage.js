@@ -514,6 +514,7 @@
     if (!canvas) return;
     canvas.addEventListener("pointerdown", function (e) {
       if (e.pointerType === "mouse" || mode === "eye" || !motionAllowed()) return;
+      if (pinch || suppressDrag || touchPoints.size > 0) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     });
@@ -530,6 +531,88 @@
     }
     canvas.addEventListener("pointerup", end);
     canvas.addEventListener("pointercancel", end);
+    bindPinchZoom();
+  }
+
+  /* ---------- Pinch-to-zoom adjusts ez0 (canvas only) ---------- */
+  var touchPoints = new Map();
+  var pinch = null;
+  var suppressDrag = false;
+  var applyPinchEz0 = function () {};
+  var showZoomPill = function () {};
+  var scheduleZoomPillHide = function () {};
+
+  function touchDist() {
+    var pts = [];
+    touchPoints.forEach(function (pt) { pts.push(pt); });
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+  function roundEz0(v) { return Math.round(clamp(v, 1.5, 12.0) * 10) / 10; }
+
+  function bindPinchZoom() {
+    if (!canvas) return;
+    canvas.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" || isFlat()) return;
+      touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touchPoints.size === 2 && !pinch) {
+        drag = null; /* cancel 1-finger drag without snapping back to neutral */
+        var d = touchDist();
+        if (d >= 4) {
+          pinch = { startDist: d, startEz0: tune.ez0 };
+          suppressDrag = true;
+          showZoomPill(tune.ez0);
+        }
+      }
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "mouse" || !touchPoints.has(e.pointerId)) return;
+      touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!pinch || touchPoints.size < 2) return;
+      var d = touchDist();
+      if (!(d > 0)) return;
+      applyPinchEz0(roundEz0(pinch.startEz0 * (d / pinch.startDist)));
+      showZoomPill(tune.ez0);
+    });
+    function endTouch(e) {
+      if (!e || e.pointerType === "mouse") return;
+      if (!touchPoints.has(e.pointerId)) return;
+      touchPoints.delete(e.pointerId);
+      if (pinch && touchPoints.size < 2) {
+        pinch = null;
+        saveTuning();
+        scheduleZoomPillHide();
+      }
+      if (touchPoints.size === 0) suppressDrag = false;
+    }
+    canvas.addEventListener("pointerup", endTouch);
+    canvas.addEventListener("pointercancel", endTouch);
+    canvas.addEventListener("lostpointercapture", endTouch);
+
+    var wheelEz0 = null;
+    var wheelTimer = 0;
+    canvas.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey || isFlat()) return;
+      e.preventDefault();
+      var dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 16;
+      dy = clamp(dy, -60, 60);
+      if (wheelEz0 === null) wheelEz0 = tune.ez0;
+      wheelEz0 = clamp(wheelEz0 * Math.exp(-dy * 0.008), 1.5, 12.0);
+      applyPinchEz0(roundEz0(wheelEz0));
+      showZoomPill(tune.ez0);
+      if (wheelTimer) clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(function () {
+        wheelTimer = 0;
+        wheelEz0 = null;
+        saveTuning();
+        scheduleZoomPillHide();
+      }, 250);
+    }, { passive: false });
+
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (name) {
+      canvas.addEventListener(name, function (e) { e.preventDefault(); }, { passive: false });
+    });
   }
 
   window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -805,6 +888,41 @@
     var showBtn = panel.querySelector("[data-tune-show-text]");
     var statusEl = panel.querySelector("[data-tune-copy-status]");
     var textEl = panel.querySelector("[data-tune-text]");
+    var zoomPill = document.querySelector("[data-zoom-pill]");
+    var zoomHideTimer = 0;
+    var zoomFadeTimer = 0;
+    var reduceMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    showZoomPill = function (v) {
+      if (!zoomPill) return;
+      if (zoomHideTimer) { clearTimeout(zoomHideTimer); zoomHideTimer = 0; }
+      if (zoomFadeTimer) { clearTimeout(zoomFadeTimer); zoomFadeTimer = 0; }
+      zoomPill.classList.remove("is-fading");
+      zoomPill.textContent = "ez0 " + v.toFixed(1);
+      zoomPill.hidden = false;
+    };
+    scheduleZoomPillHide = function () {
+      if (!zoomPill) return;
+      if (zoomHideTimer) clearTimeout(zoomHideTimer);
+      zoomHideTimer = setTimeout(function () {
+        zoomHideTimer = 0;
+        if (reduceMotionMq.matches) { zoomPill.hidden = true; return; }
+        zoomPill.classList.add("is-fading");
+        zoomFadeTimer = setTimeout(function () {
+          zoomFadeTimer = 0;
+          zoomPill.hidden = true;
+          zoomPill.classList.remove("is-fading");
+        }, 300);
+      }, 1100);
+    };
+    applyPinchEz0 = function (v) {
+      v = cleanTuneValue("ez0", v);
+      tuneEdited = true;
+      tuneValues.ez0 = v;
+      setStageTuning({ ez0: v });
+      if (inputs.ez0) inputs.ez0.value = String(v);
+      if (outputs.ez0) outputs.ez0.textContent = v.toFixed(TUNE_DECIMALS.ez0);
+    };
+
     var ipdInput = panel.querySelector("[data-tune-ipd]");
     var ipdOut = panel.querySelector("[data-tune-ipd-val]");
     var inputs = {};
