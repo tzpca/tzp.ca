@@ -94,41 +94,71 @@
     var W = hw, H = hh; /* walls meet the screen window at z = 0 */
     var fit = Math.min(1, hw / 0.95); /* shrink/reposition targets on narrow canvases so none crosses a side wall */
 
-    /* Glass outline at z = 0 (the window frame) */
-    scene.add(line([[-hw, -hh, 0], [hw, -hh, 0], [hw, hh, 0], [-hw, hh, 0], [-hw, -hh, 0]], 0x818cf8, 0.55));
+    /* Calm dark interior: opaque back wall and four chamber walls (slight tone differences) */
+    var backWall = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw, 2 * hh), new THREE.MeshBasicMaterial({ color: 0x080b12 }));
+    backWall.position.set(0, 0, -DEPTH);
+    scene.add(backWall);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw, DEPTH), new THREE.MeshBasicMaterial({ color: 0x090d15 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, -hh, -DEPTH / 2);
+    scene.add(floor);
+    var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw, DEPTH), new THREE.MeshBasicMaterial({ color: 0x0c111b }));
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.set(0, hh, -DEPTH / 2);
+    scene.add(ceiling);
+    var leftWall = new THREE.Mesh(new THREE.PlaneGeometry(DEPTH, 2 * hh), new THREE.MeshBasicMaterial({ color: 0x0a0e16 }));
+    leftWall.rotation.y = Math.PI / 2;
+    leftWall.position.set(-hw, 0, -DEPTH / 2);
+    scene.add(leftWall);
+    var rightWall = new THREE.Mesh(new THREE.PlaneGeometry(DEPTH, 2 * hh), new THREE.MeshBasicMaterial({ color: 0x0a0e16 }));
+    rightWall.rotation.y = -Math.PI / 2;
+    rightWall.position.set(hw, 0, -DEPTH / 2);
+    scene.add(rightWall);
 
-    var segs = [];
-    /* Ribs every 0.5 z on floor, ceiling, left and right walls */
-    for (var z = -0.5; z >= -DEPTH - 1e-6; z -= 0.5) {
-      segs.push([[-W, -H, z], [W, -H, z]]);
-      segs.push([[-W, H, z], [W, H, z]]);
-      segs.push([[-W, -H, z], [-W, H, z]]);
-      segs.push([[W, -H, z], [W, H, z]]);
-    }
-    /* Longitudinal lines converging to the back */
-    var n = 8;
-    for (var i = 0; i <= n; i++) {
-      var x = -W + (2 * W * i) / n;
-      segs.push([[x, -H, 0], [x, -H, -DEPTH]]);
-      segs.push([[x, H, 0], [x, H, -DEPTH]]);
-    }
-    var m = 6;
-    for (var j = 0; j <= m; j++) {
-      var y = -H + (2 * H * j) / m;
-      segs.push([[-W, y, 0], [-W, y, -DEPTH]]);
-      segs.push([[W, y, 0], [W, y, -DEPTH]]);
-    }
-    scene.add(segments(segs, 0x1f2738, 0.95));
+    /* Four corner convergence lines */
+    var corners = [];
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
+      corners.push([[c[0] * hw, c[1] * hh, 0], [c[0] * hw, c[1] * hh, -DEPTH]]);
+    });
+    scene.add(segments(corners, 0x1c2433, 0.55));
 
-    /* Back wall grid */
-    var back = [];
-    var bx = W, by = H;
-    for (var gx = -bx; gx <= bx + 1e-6; gx += 0.25) back.push([[gx, -by, -DEPTH], [gx, by, -DEPTH]]);
-    for (var gy = -by; gy <= by + 1e-6; gy += 0.25) back.push([[-bx, gy, -DEPTH], [bx, gy, -DEPTH]]);
-    scene.add(segments(back, 0x384563, 0.9));
+    /* Two faint recess frames */
+    [-2.5, -4.5].forEach(function (rz) {
+      scene.add(line([[-hw, -hh, rz], [hw, -hh, rz], [hw, hh, rz], [-hw, hh, rz], [-hw, -hh, rz]], 0x1c2433, 0.25));
+    });
+
+    /* Architectural window at z = 0: opaque bevelled outer frame */
+    var frameMat = new THREE.MeshStandardMaterial({ color: 0x151b28, metalness: 0.55, roughness: 0.42 });
+    function bar(w, h, d, x, y, z, mat) {
+      var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      b.position.set(x, y, z);
+      scene.add(b);
+      return b;
+    }
+    bar(0.05, 2 * hh, 0.03, -(hw - 0.025), 0, 0, frameMat);
+    bar(0.05, 2 * hh, 0.03, hw - 0.025, 0, 0, frameMat);
+    bar(2 * hw, 0.05, 0.03, 0, hh - 0.025, 0, frameMat);
+    bar(2 * hw, 0.05, 0.03, 0, -(hh - 0.025), 0, frameMat);
+    /* Inner bevel lip, shifted slightly toward the viewer */
+    var lipMat = new THREE.MeshStandardMaterial({ color: 0x2c3648, metalness: 0.55, roughness: 0.42 });
+    bar(0.012, 2 * hh - 0.1, 0.012, -(hw - 0.05 - 0.006), 0, 0.006, lipMat);
+    bar(0.012, 2 * hh - 0.1, 0.012, hw - 0.05 - 0.006, 0, 0.006, lipMat);
+    bar(2 * hw - 0.1, 0.012, 0.012, 0, hh - 0.05 - 0.006, 0.006, lipMat);
+    bar(2 * hw - 0.1, 0.012, 0.012, 0, -(hh - 0.05 - 0.006), 0.006, lipMat);
+
+    /* Cross mullions */
+    var mullionMat = new THREE.MeshStandardMaterial({ color: 0x232c3d, metalness: 0.6, roughness: 0.35 });
+    bar(0.014, 2 * hh, 0.018, 0, 0, 0, mullionMat);
+    bar(2 * hw, 0.014, 0.018, 0, 0, 0, mullionMat);
+
+    /* Faint glass pane just behind the mullions, drawn after the solids so they can occlude it */
+    var glass = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw, 2 * hh), new THREE.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: 0.04, depthWrite: false, depthTest: true }));
+    glass.position.set(0, 0, -0.004);
+    glass.renderOrder = 3;
+    scene.add(glass);
 
     /* Back wall ring */
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.62 * fit, 0.012 * fit, 8, 96), new THREE.MeshBasicMaterial({ color: 0x818cf8 }));
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.62 * fit, 0.012 * fit, 8, 96), new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.8 }));
     ring.position.set(0, 0, -DEPTH + 0.01);
     scene.add(ring);
     var ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.30 * fit, 0.008 * fit, 8, 64), new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.6 }));
@@ -505,13 +535,48 @@
   var sceneButtons = [];
 
   var FLOAT_Z_BACK = -DEPTH + 0.15;
-  /* Front bound is dynamic: solids now drift past the glass (z = 0) toward the viewer, but stay
-     clear of the eye and the near plane even when ez0 is tuned low or the viewer leans in. */
-  var FLOAT_Z_FRONT_MAX = 1.45;
-  var FLOAT_Z_FRONT_MIN = 0.55;
-  var FLOAT_EYE_CLEARANCE = 0.55; /* covers the largest solid radius (~0.30) + near plane + margin */
-  var FLOAT_NEAR = 0.06;
-  var FLOAT_FADE_OUT_START = 0.89; /* full opacity until ~89% of the path, fade over the last ~11% */
+  /* Each floater ends at current.z + radius + 0.05, so its rear passes the eye before it wraps. */
+  var FLOAT_END_MARGIN = 0.05;
+  var FLOAT_NEAR = 0.045;
+  /* Per-fragment front-to-back fade in view depth: opaque at >= FADE_START, gone at <= FADE_END. */
+  var FADE_START = 0.065, FADE_END = 0.050;
+
+  function makeFadeUniforms() {
+    return { uBackFade: { value: 0 }, uFadeStart: { value: FADE_START }, uFadeEnd: { value: FADE_END } };
+  }
+
+  function attachFaceFade(mat, fu) {
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uBackFade = fu.uBackFade;
+      shader.uniforms.uFadeStart = fu.uFadeStart;
+      shader.uniforms.uFadeEnd = fu.uFadeEnd;
+      shader.fragmentShader = "uniform float uBackFade;\nuniform float uFadeStart;\nuniform float uFadeEnd;\n" +
+        shader.fragmentShader.replace("#include <opaque_fragment>",
+          "float demoFade = smoothstep(uFadeEnd, uFadeStart, vViewPosition.z) * uBackFade;\n" +
+          "diffuseColor.a *= demoFade;\n" +
+          "if (diffuseColor.a < 0.01) discard;\n" +
+          "#include <opaque_fragment>");
+    };
+    mat.customProgramCacheKey = function () { return "demo-face-depth-fade"; };
+  }
+
+  function attachEdgeFade(mat, fu) {
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uBackFade = fu.uBackFade;
+      shader.uniforms.uFadeStart = fu.uFadeStart;
+      shader.uniforms.uFadeEnd = fu.uFadeEnd;
+      shader.vertexShader = "varying float vDemoViewDepth;\n" +
+        shader.vertexShader.replace("#include <project_vertex>",
+          "#include <project_vertex>\nvDemoViewDepth = - mvPosition.z;");
+      shader.fragmentShader = "uniform float uBackFade;\nuniform float uFadeStart;\nuniform float uFadeEnd;\nvarying float vDemoViewDepth;\n" +
+        shader.fragmentShader.replace("#include <opaque_fragment>",
+          "float demoFade = smoothstep(uFadeEnd, uFadeStart, vDemoViewDepth) * uBackFade;\n" +
+          "diffuseColor.a *= demoFade;\n" +
+          "if (diffuseColor.a < 0.01) discard;\n" +
+          "#include <opaque_fragment>");
+    };
+    mat.customProgramCacheKey = function () { return "demo-edge-depth-fade"; };
+  }
   var FLOAT_PALETTE = [
     [0x0c4a6e, 0x082f49, 0x38bdf8],
     [0x065f46, 0x022c22, 0x34d399],
@@ -550,12 +615,17 @@
       var group = new THREE.Group();
       var meshMat = new THREE.MeshStandardMaterial({
         color: pal[0], emissive: pal[1], emissiveIntensity: 0.32, roughness: 0.36, metalness: 0.2,
-        flatShading: true, transparent: true, opacity: 0, depthWrite: true
+        flatShading: true, transparent: true, opacity: 0.9, depthWrite: true
       });
-      var edgeMat = new THREE.LineBasicMaterial({ color: pal[2], transparent: true, opacity: 0, depthWrite: false });
+      var edgeMat = new THREE.LineBasicMaterial({ color: pal[2], transparent: true, opacity: 0.92, depthWrite: true });
+      var fadeUniforms = makeFadeUniforms();
+      attachFaceFade(meshMat, fadeUniforms);
+      attachEdgeFade(edgeMat, fadeUniforms);
       var mesh = new THREE.Mesh(geo, meshMat);
+      mesh.renderOrder = 1;
       var edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 1), edgeMat);
       edges.scale.setScalar(1.004);
+      edges.renderOrder = 2;
       group.add(mesh);
       group.add(edges);
       var size = 0.16 + 0.14 * seeded(i * 7 + 1);
@@ -565,11 +635,14 @@
       var laneT = ((i * 5) % count) / (count - 1); /* 0..1, scrambled order */
       var laneX = (-0.62 + 1.24 * laneT) * laneScale;
       var laneY = -0.55 + 1.10 * seeded(i * 7 + 2);
+      /* Dead-centre lanes so a close pass fills the canvas. */
+      if ((count === 12 && (i === 1 || i === 6)) || (count === 16 && (i === 8 || i === 11))) { laneX = 0; laneY = 0; }
       var sign = i % 2 === 0 ? 1 : -1;
       floaters.push({
         obj: group,
         meshMat: meshMat,
         edgeMat: edgeMat,
+        fadeUniforms: fadeUniforms,
         baseOpacity: 0.9,
         edgeOpacity: 0.92,
         radius: radii[gi] * size * fit,
@@ -592,20 +665,17 @@
     updateFloaters();
   }
 
-  function floatFrontZ() {
-    return Math.min(FLOAT_Z_FRONT_MAX, Math.max(FLOAT_Z_FRONT_MIN, Math.min(current.z, tune.ez0) - FLOAT_EYE_CLEARANCE));
-  }
-
   /* In-place updates only: no allocations per frame. */
   function updateFloaters() {
-    var zFront = floatFrontZ();
     for (var i = 0; i < floaters.length; i++) {
       var s = floaters[i];
       var u = s.phase + floatClock * s.speed;
       u = u - Math.floor(u);
-      var z = FLOAT_Z_BACK + (zFront - FLOAT_Z_BACK) * u;
-      var x = s.laneX + s.orbitRx * Math.sin(s.orbitPhase + floatClock * s.orbitRate);
-      var y = s.laneY + s.orbitRy * Math.cos(s.orbitPhase * 1.3 + floatClock * s.orbitRate * 0.8);
+      var zEnd = current.z + s.radius + FLOAT_END_MARGIN;
+      var z = FLOAT_Z_BACK + (zEnd - FLOAT_Z_BACK) * u;
+      var orbitScale = 1 - smoothstep(0.62, 0.88, u);
+      var x = s.laneX + orbitScale * s.orbitRx * Math.sin(s.orbitPhase + floatClock * s.orbitRate);
+      var y = s.laneY + orbitScale * s.orbitRy * Math.cos(s.orbitPhase * 1.3 + floatClock * s.orbitRate * 0.8);
       var xLim = 0.9 * floatHw - s.radius;
       var yLim = 0.88 * HALF_H - s.radius;
       if (xLim < 0) xLim = 0;
@@ -614,10 +684,9 @@
       y = clamp(y, -yLim, yLim);
       s.obj.position.set(x, y, z);
       s.obj.rotation.set(s.rot0x + floatClock * s.spinX, s.rot0y + floatClock * s.spinY, s.rot0z + floatClock * s.spinZ);
-      var f = smoothstep(0, 0.10, u) * (1 - smoothstep(FLOAT_FADE_OUT_START, 1.0, u));
-      s.meshMat.opacity = s.baseOpacity * f;
-      s.edgeMat.opacity = s.edgeOpacity * f;
-      s.obj.visible = f > 0.01;
+      var backFade = smoothstep(0, 0.10, u);
+      s.fadeUniforms.uBackFade.value = backFade;
+      s.obj.visible = backFade > 0.01;
     }
   }
 
