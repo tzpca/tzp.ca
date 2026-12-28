@@ -1,14 +1,23 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-27T02:10:16Z",
+  "syncedAt": "2026-12-28T05:30:00Z",
   "projects": [
+    {
+      "repo": "bubble",
+      "title": "Project Bubble",
+      "description": "Browser-based children's educational games (ages 1–6), starting with a configurable Bubble Pop whole-word game featuring selectable themes, custom backgrounds, speed/density controls, and swappable word decks.",
+      "repoUrl": "https://github.com/tzpca/bubble",
+      "liveUrl": "https://tzpca.github.io/bubble/",
+      "pushedAt": "2026-12-28T04:37:42Z",
+      "language": "JavaScript"
+    },
     {
       "repo": "hsk4-chinese-lessons",
       "title": "Chinese Practice Lessons",
       "description": "Interactive Mandarin Chinese lessons with vocabulary cards, stroke-order writing practice, flashcards, pinyin toggle, and clickable word popovers across multiple levels.",
       "repoUrl": "https://github.com/tzpca/hsk4-chinese-lessons",
       "liveUrl": "https://tzpca.github.io/hsk4-chinese-lessons/",
-      "pushedAt": "2026-12-24T16:21:41Z",
+      "pushedAt": "2026-12-28T03:19:34Z",
       "language": "JavaScript"
     },
     {
@@ -17,8 +26,26 @@
       "description": "Tracker for detached home listings backing onto ravines and creeks in the Oakville area.",
       "repoUrl": "https://github.com/tzpca/oakville-ravine-listings",
       "liveUrl": "https://tzpca.github.io/oakville-ravine-listings/",
-      "pushedAt": "2026-12-21T01:41:08Z",
+      "pushedAt": "2026-12-28T01:40:32Z",
       "language": "HTML"
+    },
+    {
+      "repo": "billings",
+      "title": "Project Billings",
+      "description": "Invoicing and payment tracking project for sending invoices, tracking payment status, and processing payments.",
+      "repoUrl": "https://github.com/tzpca/billings",
+      "liveUrl": null,
+      "pushedAt": "2026-12-27T12:36:37Z",
+      "language": null
+    },
+    {
+      "repo": "agent-native-commerce-course",
+      "title": "Agent-Native Commerce Course",
+      "description": "Nine-chapter reference crash course on designing and building a generic, extensible agent-native commerce platform.",
+      "repoUrl": "https://github.com/tzpca/agent-native-commerce-course",
+      "liveUrl": null,
+      "pushedAt": "2026-12-21T07:53:42Z",
+      "language": null
     }
   ]
 }
