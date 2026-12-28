@@ -17,7 +17,7 @@
   var TAU = 0.060; /* default smoothing; live value is tune.smoothMs / 1000 (single smoothing stage, tracker EMA removed in PR #5) */
   /* Demo tuning (PR #7), changed only by the Tuning panel or window.TZPStage.setTuning. */
   var tune = { maxRange: 0.95, smoothMs: 60, ez0: 3.0 };
-  var STAGE_TUNING_RANGE = { maxRange: [0.3, 1.8], smoothMs: [10, 200], ez0: [1.8, 5.0] };
+  var STAGE_TUNING_RANGE = { maxRange: [0.3, 4.0], smoothMs: [5, 300], ez0: [1.5, 12.0] };
   var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
   var fineMq = window.matchMedia("(pointer: fine)");
   var coarseMq = window.matchMedia("(pointer: coarse)");
@@ -699,7 +699,13 @@
       var u = s.phase + floatClock * s.speed;
       u = u - Math.floor(u);
       var zEnd = current.z + s.radius + FLOAT_END_MARGIN;
-      var z = FLOAT_Z_BACK + (zEnd - FLOAT_Z_BACK) * u;
+      var pathLen = zEnd - FLOAT_Z_BACK;
+      var refLen = 3.0 + s.radius + FLOAT_END_MARGIN - FLOAT_Z_BACK;
+      if (pathLen > 0) {
+        u = s.phase + floatClock * s.speed * (refLen / pathLen);
+        u = u - Math.floor(u);
+      }
+      var z = FLOAT_Z_BACK + pathLen * u;
       var orbitScale = 1 - smoothstep(0.62, 0.88, u);
       var x = s.laneX + orbitScale * s.orbitRx * Math.sin(s.orbitPhase + floatClock * s.orbitRate);
       var y = s.laneY + orbitScale * s.orbitRy * Math.cos(s.orbitPhase * 1.3 + floatClock * s.orbitRate * 0.8);
@@ -745,12 +751,13 @@
   /* ---------- Tuning panel (PR #7) ---------- */
   var TUNE_KEY = "tzp-demo-tuning-v1";
   var TUNE_DEFAULTS = { xyGain: 4.4, zGain: 0.35, headTurnBlend: 0.0, maxRange: 0.95, smoothMs: 60, ez0: 3.0 };
-  var TUNE_RANGE = { xyGain: [1.0, 12.0], zGain: [0.0, 1.5], headTurnBlend: [0.0, 1.5], maxRange: [0.3, 1.8], smoothMs: [10, 200], ez0: [1.8, 5.0] };
+  var TUNE_RANGE = { xyGain: [0.5, 16.0], zGain: [0.0, 3.0], headTurnBlend: [0.0, 3.0], maxRange: [0.3, 4.0], smoothMs: [5, 300], ez0: [1.5, 12.0] };
   var TUNE_DECIMALS = { xyGain: 1, zGain: 2, headTurnBlend: 2, maxRange: 2, smoothMs: 0, ez0: 1 };
   var TRACKER_KEYS = ["xyGain", "zGain", "headTurnBlend"];
   var STAGE_KEYS = ["maxRange", "smoothMs", "ez0"];
   var tuneValues = {};
   var tuneEdited = false;
+  var tuneIpd = true; /* demo default: IPD-normalized X/Y on */
   Object.keys(TUNE_DEFAULTS).forEach(function (k) { tuneValues[k] = TUNE_DEFAULTS[k]; });
 
   function trackerApi() { return window.TZPEyeTracker || null; }
@@ -766,16 +773,21 @@
     try { obj = JSON.parse(raw); } catch (e) { obj = null; }
     if (!obj || typeof obj !== "object") return false;
     Object.keys(TUNE_DEFAULTS).forEach(function (k) { tuneValues[k] = cleanTuneValue(k, obj[k]); });
+    tuneIpd = typeof obj.ipdNormalize === "boolean" ? obj.ipdNormalize : true;
     return true;
   }
   function saveTuning() {
-    try { window.localStorage.setItem(TUNE_KEY, JSON.stringify(tuneValues)); } catch (e) { /* storage unavailable */ }
+    var out = {};
+    Object.keys(TUNE_DEFAULTS).forEach(function (k) { out[k] = tuneValues[k]; });
+    out.ipdNormalize = tuneIpd;
+    try { window.localStorage.setItem(TUNE_KEY, JSON.stringify(out)); } catch (e) { /* storage unavailable */ }
   }
   function pushTuning() {
     var t = trackerApi();
     if (t && typeof t.setTuning === "function") {
       var a = {};
       TRACKER_KEYS.forEach(function (k) { a[k] = tuneValues[k]; });
+      a.ipdNormalize = tuneIpd;
       t.setTuning(a);
     }
     var b = {};
@@ -793,6 +805,8 @@
     var showBtn = panel.querySelector("[data-tune-show-text]");
     var statusEl = panel.querySelector("[data-tune-copy-status]");
     var textEl = panel.querySelector("[data-tune-text]");
+    var ipdInput = panel.querySelector("[data-tune-ipd]");
+    var ipdOut = panel.querySelector("[data-tune-ipd-val]");
     var inputs = {};
     var outputs = {};
     Object.keys(TUNE_DEFAULTS).forEach(function (k) {
@@ -805,6 +819,8 @@
         if (inputs[k]) inputs[k].value = String(tuneValues[k]);
         if (outputs[k]) outputs[k].textContent = tuneValues[k].toFixed(TUNE_DECIMALS[k]);
       });
+      if (ipdInput) ipdInput.checked = tuneIpd;
+      if (ipdOut) ipdOut.textContent = tuneIpd ? "on" : "off";
     }
     function setOpen(open) {
       panel.hidden = !open;
@@ -836,8 +852,18 @@
       });
     });
 
+    if (ipdInput) ipdInput.addEventListener("change", function () {
+      tuneEdited = true;
+      tuneIpd = !!ipdInput.checked;
+      if (ipdOut) ipdOut.textContent = tuneIpd ? "on" : "off";
+      var t = trackerApi();
+      if (t && typeof t.setTuning === "function") t.setTuning({ ipdNormalize: tuneIpd });
+      saveTuning();
+    });
+
     if (resetBtn) resetBtn.addEventListener("click", function () {
       tuneEdited = true;
+      tuneIpd = true;
       Object.keys(TUNE_DEFAULTS).forEach(function (k) { tuneValues[k] = TUNE_DEFAULTS[k]; });
       syncControls();
       pushTuning();
@@ -858,7 +884,7 @@
       var calibSnap = t && typeof t.getCalibration === "function" ? t.getCalibration() : { ready: false, mx0: null, my0: null, iod0: null, yaw0: null, pitch0: null, video: null };
       var w = window.innerWidth, h = window.innerHeight;
       return {
-        tuning: { xyGain: tt.xyGain, zGain: tt.zGain, headTurnBlend: tt.headTurnBlend, maxRange: st.maxRange, smoothMs: st.smoothMs, ez0: st.ez0 },
+        tuning: { xyGain: tt.xyGain, zGain: tt.zGain, headTurnBlend: tt.headTurnBlend, maxRange: st.maxRange, smoothMs: st.smoothMs, ez0: st.ez0, ipdNormalize: typeof tt.ipdNormalize === "boolean" ? tt.ipdNormalize : tuneIpd },
         calib: calibSnap,
         viewport: { w: w, h: h, dpr: window.devicePixelRatio || 1, orientation: h >= w ? "portrait" : "landscape" }
       };
@@ -896,6 +922,12 @@
 
     var hadStored = loadStoredTuning();
     syncControls();
+    var ipdTries = 0;
+    (function pushIpdDefault() {
+      var t = trackerApi();
+      if (t && typeof t.setTuning === "function") { t.setTuning({ ipdNormalize: tuneIpd }); return; }
+      if (++ipdTries < 150) setTimeout(pushIpdDefault, 20);
+    })();
     if (hadStored) {
       pushTuning();
       /* eye-tracker.js is a separate module and may initialise after this script

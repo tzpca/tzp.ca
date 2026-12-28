@@ -295,3 +295,6 @@ html.demo-fullscreen .demo-hud-show {
   right: max(12px, env(safe-area-inset-right));
   bottom: max(12px, env(safe-area-inset-bottom));
 }
+
+/* ---------- IPD-normalized X/Y toggle ---------- */
+.demo-tune-check input[type="checkbox"] { justify-self: start; width: 18px; height: 18px; margin: 0; accent-color: #38bdf8; }

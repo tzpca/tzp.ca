@@ -215,3 +215,9 @@ JavaScript-only change to `assets/demo-stage.js`; no HTML or CSS files changed.
 ## Demo Fullscreen mode
 
 `demo.html` has a **Fullscreen** button in the demo controls, next to **Tune**. It uses the browser Fullscreen API when available and falls back to an immersive full-viewport layout when it is not (for example iPhone Safari). While active, the top header and footer are hidden, the 3D window fills the viewport, and the controls card collapses to the bottom-right **Controls** button. The button label becomes **Exit Fullscreen**. **Exit Fullscreen** or `Esc` leaves fullscreen, restores the header and footer, and shows the controls card again. Entering or leaving fullscreen does not stop the camera, reset calibration, change Static / Floating, or change Tuning values.
+
+## Demo IPD-normalized tracking and expanded Tuning ranges
+
+`assets/eye-tracker.js` accepts an opt-in `ipdNormalize` setting through `setTuning` / `setConfig` (default `false`, so the main site is unchanged). When it is on, the eye midpoint displacement is scaled by `min(6, iod0 / max(0.015, iod))`, so the same head movement gives about the same X/Y shift whether the viewer is close to or far from the camera. Changing it never resets calibration.
+
+On `demo.html`, **IPD-normalized X/Y** is on by default and appears as a checkbox in the Tuning panel. It is saved with the other Tuning values, restored to on by **Reset Defaults**, and included in **Copy Settings**. The Tuning sliders now allow `ez0` 1.5–12.0, `xyGain` 0.5–16.0, `maxRange` 0.3–4.0, `zGain` 0.0–3.0, `headTurnBlend` 0.0–3.0 and `smoothMs` 5–300. At high `ez0`, Floating solids keep roughly the same world-space drift pace as at the default `ez0` of 3.
