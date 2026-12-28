@@ -82,16 +82,62 @@
     });
   });
 
+  /* ---- Inline formatting (plain-text blocks) ----
+     Supports *italics* -> <em> and [label](url) -> <a>. Links must be https:
+     or a safe relative path; anything else is shown as plain text.
+     Built with DOM APIs only. */
+  var INLINE_RE = /\[([^\]\n]+)\]\(([^()\s]+)\)|\*([^*\n]+)\*/g;
+
+  function inlineHref(url) {
+    if (/^https:\/\//i.test(url)) return S.httpsUrl(url);
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.indexOf("//") === 0) return null;
+    if (/^[A-Za-z0-9._~\/?#=&%+-]+$/.test(url)) return url;
+    return null;
+  }
+
+  function appendInline(node, text) {
+    var last = 0;
+    var m;
+    var re = new RegExp(INLINE_RE.source, "g");
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (m[1] !== undefined) {
+        var href = inlineHref(m[2]);
+        if (href) {
+          var a = document.createElement("a");
+          a.setAttribute("href", href);
+          if (/^https:/i.test(href)) a.setAttribute("rel", "noopener noreferrer");
+          appendInline(a, m[1]);
+          node.appendChild(a);
+        } else {
+          node.appendChild(document.createTextNode(m[0]));
+        }
+      } else {
+        var em = document.createElement("em");
+        appendInline(em, m[3]);
+        node.appendChild(em);
+      }
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  function inlineEl(tag, className, text) {
+    var node = el(tag, className);
+    appendInline(node, text);
+    return node;
+  }
+
   /* ---- Article view ---- */
 
   function renderBlock(block) {
     if (!block || typeof block !== "object") return null;
-    if (block.type === "heading" && typeof block.text === "string") return el("h3", null, block.text);
-    if (block.type === "paragraph" && typeof block.text === "string") return el("p", null, block.text);
+    if (block.type === "heading" && typeof block.text === "string") return inlineEl("h3", null, block.text);
+    if (block.type === "paragraph" && typeof block.text === "string") return inlineEl("p", null, block.text);
     if (block.type === "list" && Array.isArray(block.items)) {
       var ul = el("ul");
       block.items.forEach(function (item) {
-        if (typeof item === "string") ul.appendChild(el("li", null, item));
+        if (typeof item === "string") ul.appendChild(inlineEl("li", null, item));
       });
       return ul;
     }
