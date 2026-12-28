@@ -12,7 +12,7 @@ The full design is documented in [DESIGN.md](DESIGN.md).
 
 - `index.html` — landing page: hero, **Projects** grid and a **Blog** preview.
 - `blog.html` — blog list with category filters (`All`, `Build Log`, `Research`), and an article view at `blog.html?post=<slug>`.
-- `demo.html` — 3D Off-Axis Demo: a full-viewport recessed dark chamber behind an architectural window ("fish tank VR") that shifts with the mouse, a touch drag, or optional local camera tracking.
+- `demo.html` — 3D Off-Axis Demo: a full-viewport recessed grid chamber behind a thick stepped window bezel ("fish tank VR") that shifts with the mouse, a touch drag, or optional local camera tracking.
 
 ## File layout
 
@@ -159,7 +159,7 @@ On phones the camera and MediaPipe ran, but nothing moved, for four reasons:
 
 ### 3D Off-Axis Demo (`demo.html`)
 
-- `assets/demo-stage.js` builds a Three.js 0.170.0 recessed dark chamber down to z = −6 behind an architectural window at z = 0 (bevelled frame, cross mullions, faint glass), with depth targets: a back-wall ring, a lit faceted cube at z = −4.5, a lit faceted octahedron at z = −3.0, a lit amber cube and a lit cyan icosahedron in the foreground at z = −1.6, and a lit indigo octahedron slightly in front of the glass (z = +0.20). Each solid is a flat-shaded mesh with a crisp edge overlay, lit by ambient, key, rim and amber accent lights (PR #6). It uses the same off-axis frustum formula as the site.
+- `assets/demo-stage.js` builds a Three.js 0.170.0 recessed grid chamber down to z = −6 behind a thick stepped bezel at z = 0 (no center mullions, faint glass across the inner opening), with depth targets: a back-wall ring, a lit faceted cube at z = −4.5, a lit faceted octahedron at z = −3.0, a lit amber cube and a lit cyan icosahedron in the foreground at z = −1.6, and a lit indigo octahedron slightly in front of the glass (z = +0.20). Each solid is a flat-shaded mesh with a crisp edge overlay, lit by ambient, key, rim and amber accent lights (PR #6). It uses the same off-axis frustum formula as the site.
 - The HUD shows the tracker status, the live `Eye (x, y, z)` readout, the input mode, frame counters, `Start Camera` / `Stop Camera` / `Recenter`, the privacy sentence with a “100% local in-browser” tag, and `← Back to Overview`.
 - Camera off: mouse movement (desktop) or touch drag (mobile) moves the viewpoint; releasing a drag eases back to neutral. Camera on: the same local eye tracker as the site, opt-in only. Flat 2D or reduced motion shows one static neutral view. If Three.js or WebGL is unavailable, a CSS fallback chamber is shown and the HUD stays usable.
 - Links: `3D Demo` in the header of `index.html`, `blog.html` and `demo.html` (marked `aria-current="page"` on the demo), and `Open 3D Demo →` in the Eye-Track panel.
@@ -206,7 +206,7 @@ JavaScript-only change to `assets/demo-stage.js`; no HTML or CSS files changed.
 
 ## Demo Static / Floating switch
 
-`demo.html` has a **Static / Floating** switch under the demo controls. Floating is now the default unless reduced motion or Flat 2D is enabled, and shows a slow stream of lit faceted solids drifting from the back of the chamber through the window in front of the mullions and glass, approaching until a dead-centre solid fills about the whole canvas, then fading out front-first with a per-fragment view-depth fade (near 0.045, fade 0.065 → 0.050); fading in at the back stays smooth. Static shows the anchored lit solids on depth stalks; head, mouse and touch perspective stay active. The choice is not saved and resets to the default on reload. With reduced motion or Flat 2D, Floating runs at half speed only if chosen explicitly.
+`demo.html` has a **Static / Floating** switch under the demo controls. Floating is now the default unless reduced motion or Flat 2D is enabled, and shows a slow stream of lit faceted solids drifting from the back of the chamber through the window in front of the thick bezel and glass, approaching until a dead-centre solid fills about the whole canvas, then fading out front-first with a per-fragment view-depth fade (near 0.045, fade 0.065 → 0.050); fading in at the back stays smooth. Static shows the anchored lit solids on depth stalks; head, mouse and touch perspective stay active. The choice is not saved and resets to the default on reload. With reduced motion or Flat 2D, Floating runs at half speed only if chosen explicitly.
 
 ## Demo Hide controls
 
