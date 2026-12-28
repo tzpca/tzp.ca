@@ -206,7 +206,7 @@ JavaScript-only change to `assets/demo-stage.js`; no HTML or CSS files changed.
 
 ## Demo Static / Floating switch
 
-`demo.html` has a **Static / Floating** switch under the demo controls. Static is the default and shows the anchored lit solids on depth stalks. Floating hides them and shows a slow stream of lit faceted solids drifting from the back of the chamber toward the glass, fading in at the back and out near the glass; head, mouse and touch perspective stay active. The choice is not saved and resets to Static on reload. With reduced motion or Flat 2D, Floating runs at half speed only if chosen explicitly.
+`demo.html` has a **Static / Floating** switch under the demo controls. Floating is now the default unless reduced motion or Flat 2D is enabled, and shows a slow stream of lit faceted solids drifting from the back of the chamber past the glass into positive Z toward the viewer, growing large before fading out at the very end of the approach; fading in at the back stays smooth. Static shows the anchored lit solids on depth stalks; head, mouse and touch perspective stay active. The choice is not saved and resets to the default on reload. With reduced motion or Flat 2D, Floating runs at half speed only if chosen explicitly.
 
 ## Demo Hide controls
 

@@ -46,7 +46,7 @@
   }
 
   function applyOffAxis(cam, ex, ey, ez, hw, hh, near, far) {
-    near = near || 0.1; far = far || 50;
+    near = near || FLOAT_NEAR; far = far || 50;
     var left = near * (-hw - ex) / ez;
     var right = near * (hw - ex) / ez;
     var top = near * (hh - ey) / ez;
@@ -496,7 +496,8 @@
   if (reducedMq.addEventListener) reducedMq.addEventListener("change", onModeChange);
 
   /* ---------- Static / Floating scene style ---------- */
-  var sceneStyle = "static"; /* "static" | "floating"; never persisted */
+  /* Floating is the default when motion is allowed; reduced motion / Flat 2D start in Static. Never persisted. */
+  var sceneStyle = motionAllowed() ? "floating" : "static";
   var staticGroup = null, floatingGroup = null;
   var floaters = [];
   var floatClock = 0; /* seconds of floating animation time; kept across rebuilds */
@@ -504,7 +505,13 @@
   var sceneButtons = [];
 
   var FLOAT_Z_BACK = -DEPTH + 0.15;
-  var FLOAT_Z_FRONT = -0.30;
+  /* Front bound is dynamic: solids now drift past the glass (z = 0) toward the viewer, but stay
+     clear of the eye and the near plane even when ez0 is tuned low or the viewer leans in. */
+  var FLOAT_Z_FRONT_MAX = 1.45;
+  var FLOAT_Z_FRONT_MIN = 0.55;
+  var FLOAT_EYE_CLEARANCE = 0.55; /* covers the largest solid radius (~0.30) + near plane + margin */
+  var FLOAT_NEAR = 0.06;
+  var FLOAT_FADE_OUT_START = 0.89; /* full opacity until ~89% of the path, fade over the last ~11% */
   var FLOAT_PALETTE = [
     [0x0c4a6e, 0x082f49, 0x38bdf8],
     [0x065f46, 0x022c22, 0x34d399],
@@ -585,13 +592,18 @@
     updateFloaters();
   }
 
+  function floatFrontZ() {
+    return Math.min(FLOAT_Z_FRONT_MAX, Math.max(FLOAT_Z_FRONT_MIN, Math.min(current.z, tune.ez0) - FLOAT_EYE_CLEARANCE));
+  }
+
   /* In-place updates only: no allocations per frame. */
   function updateFloaters() {
+    var zFront = floatFrontZ();
     for (var i = 0; i < floaters.length; i++) {
       var s = floaters[i];
       var u = s.phase + floatClock * s.speed;
       u = u - Math.floor(u);
-      var z = FLOAT_Z_BACK + (FLOAT_Z_FRONT - FLOAT_Z_BACK) * u;
+      var z = FLOAT_Z_BACK + (zFront - FLOAT_Z_BACK) * u;
       var x = s.laneX + s.orbitRx * Math.sin(s.orbitPhase + floatClock * s.orbitRate);
       var y = s.laneY + s.orbitRy * Math.cos(s.orbitPhase * 1.3 + floatClock * s.orbitRate * 0.8);
       var xLim = 0.9 * floatHw - s.radius;
@@ -602,7 +614,7 @@
       y = clamp(y, -yLim, yLim);
       s.obj.position.set(x, y, z);
       s.obj.rotation.set(s.rot0x + floatClock * s.spinX, s.rot0y + floatClock * s.spinY, s.rot0z + floatClock * s.spinZ);
-      var f = smoothstep(0, 0.10, u) * (1 - smoothstep(0.86, 1.0, u));
+      var f = smoothstep(0, 0.10, u) * (1 - smoothstep(FLOAT_FADE_OUT_START, 1.0, u));
       s.meshMat.opacity = s.baseOpacity * f;
       s.edgeMat.opacity = s.edgeOpacity * f;
       s.obj.visible = f > 0.01;
@@ -625,6 +637,8 @@
   }
 
   function initSceneToggle() {
+    /* Re-evaluate here: the Flat 2D preference is applied by site.js before this runs. */
+    if (!motionAllowed()) sceneStyle = "static";
     sceneButtons = Array.prototype.slice.call(document.querySelectorAll("[data-scene-toggle] [data-scene-style]"));
     sceneButtons.forEach(function (b) {
       b.addEventListener("click", function () { setSceneStyle(b.getAttribute("data-scene-style")); });
