@@ -260,3 +260,38 @@ html[data-demo-webgl="off"] .demo-scene-toggle { display: none; }
   .demo-hud-hide { top: 4px; right: 6px; min-height: 26px; min-width: 48px; padding: 0 8px; font-size: 12px; }
   .demo-hud-hide::after { content: ""; position: absolute; inset: -9px -4px; } /* >=44 px tap target */
 }
+
+/* ---------- Fullscreen / immersive mode ---------- */
+html.demo-fullscreen .site-header,
+html.demo-fullscreen .site-footer,
+html.demo-fullscreen .aperture-brackets,
+html.demo-fullscreen .skip-link { display: none; }
+html.demo-fullscreen body.page-demo { overflow: hidden; }
+html.demo-fullscreen .aperture {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+html.demo-fullscreen .demo-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+html.demo-fullscreen .demo-hud,
+html.demo-fullscreen .demo-tune { z-index: 8; }
+html.demo-fullscreen .demo-hud-show {
+  z-index: 9;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+}

@@ -211,3 +211,7 @@ JavaScript-only change to `assets/demo-stage.js`; no HTML or CSS files changed.
 ## Demo Hide controls
 
 `demo.html` has a **Hide** button at the top-right of the demo controls card. It hides the whole card (and closes the Tuning panel if open) and shows a small **Controls** button in the bottom-right corner; pressing **Controls** brings the card back. Hiding never stops the camera, resets calibration, changes Static / Floating, or changes Tuning values. The card is always shown again on reload.
+
+## Demo Fullscreen mode
+
+`demo.html` has a **Fullscreen** button in the demo controls, next to **Tune**. It uses the browser Fullscreen API when available and falls back to an immersive full-viewport layout when it is not (for example iPhone Safari). While active, the top header and footer are hidden, the 3D window fills the viewport, and the controls card collapses to the bottom-right **Controls** button. The button label becomes **Exit Fullscreen**. **Exit Fullscreen** or `Esc` leaves fullscreen, restores the header and footer, and shows the controls card again. Entering or leaving fullscreen does not stop the camera, reset calibration, change Static / Floating, or change Tuning values.
