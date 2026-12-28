@@ -799,6 +799,40 @@
     setOpen(false);
   }
 
+
+  /* ---------- Hide HUD / Controls pill ---------- */
+  function initHudVisibility() {
+    var hud = document.getElementById("demo-hud");
+    var hideBtn = document.querySelector("[data-hud-hide]");
+    var showBtn = document.querySelector("[data-hud-show]");
+    if (!hud || !hideBtn || !showBtn) return;
+    var tunePanel = document.getElementById("demo-tune-panel");
+    var tuneToggle = document.querySelector("[data-tune-toggle]");
+
+    function setHudVisible(visible) {
+      hud.hidden = !visible;
+      showBtn.hidden = visible;
+      hideBtn.setAttribute("aria-expanded", visible ? "true" : "false");
+      showBtn.setAttribute("aria-expanded", visible ? "true" : "false");
+    }
+
+    hideBtn.addEventListener("click", function () {
+      if (tunePanel && !tunePanel.hidden) {
+        tunePanel.hidden = true; /* close drawer without moving focus to Tune */
+        if (tuneToggle) tuneToggle.setAttribute("aria-expanded", "false");
+      }
+      setHudVisible(false);
+      showBtn.focus();
+    });
+
+    showBtn.addEventListener("click", function () {
+      setHudVisible(true);
+      hideBtn.focus();
+    });
+
+    setHudVisible(true); /* always visible on load; never persisted */
+  }
+
   function init() {
     var s = size();
     halfW = s.w / s.h;
@@ -807,6 +841,7 @@
     updateReadout(true);
     initTuningPanel();
     initSceneToggle();
+    initHudVisibility();
     startWebGL();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
