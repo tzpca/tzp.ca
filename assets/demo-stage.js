@@ -115,44 +115,71 @@
     rightWall.position.set(hw, 0, -DEPTH / 2);
     scene.add(rightWall);
 
-    /* Four corner convergence lines */
-    var corners = [];
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) {
-      corners.push([[c[0] * hw, c[1] * hh, 0], [c[0] * hw, c[1] * hh, -DEPTH]]);
-    });
-    scene.add(segments(corners, 0x1c2433, 0.55));
+    /* Receding interior grid over the dark walls: ribs every 0.5 z plus longitudinal lines */
+    var eps = 0.002; /* lift the lines just off the opaque walls to avoid z-fighting */
+    var segs = [];
+    for (var z = -0.5; z >= -DEPTH - 1e-6; z -= 0.5) {
+      segs.push([[-W, -H + eps, z], [W, -H + eps, z]]);
+      segs.push([[-W, H - eps, z], [W, H - eps, z]]);
+      segs.push([[-W + eps, -H, z], [-W + eps, H, z]]);
+      segs.push([[W - eps, -H, z], [W - eps, H, z]]);
+    }
+    var n = 8;
+    for (var i = 0; i <= n; i++) {
+      var x = -W + (2 * W * i) / n;
+      segs.push([[x, -H + eps, 0], [x, -H + eps, -DEPTH]]);
+      segs.push([[x, H - eps, 0], [x, H - eps, -DEPTH]]);
+    }
+    var m = 6;
+    for (var j = 0; j <= m; j++) {
+      var y = -H + (2 * H * j) / m;
+      segs.push([[-W + eps, y, 0], [-W + eps, y, -DEPTH]]);
+      segs.push([[W - eps, y, 0], [W - eps, y, -DEPTH]]);
+    }
+    scene.add(segments(segs, 0x1e293b, 0.70));
 
-    /* Two faint recess frames */
-    [-2.5, -4.5].forEach(function (rz) {
-      scene.add(line([[-hw, -hh, rz], [hw, -hh, rz], [hw, hh, rz], [-hw, hh, rz], [-hw, -hh, rz]], 0x1c2433, 0.25));
-    });
+    /* Back-wall grid at 0.25 spacing */
+    var back = [];
+    var bx = W, by = H;
+    for (var gx = -bx; gx <= bx + 1e-6; gx += 0.25) back.push([[gx, -by, -DEPTH + eps], [gx, by, -DEPTH + eps]]);
+    for (var gy = -by; gy <= by + 1e-6; gy += 0.25) back.push([[-bx, gy, -DEPTH + eps], [bx, gy, -DEPTH + eps]]);
+    scene.add(segments(back, 0x2f3e59, 0.65));
 
-    /* Architectural window at z = 0: opaque bevelled outer frame */
-    var frameMat = new THREE.MeshStandardMaterial({ color: 0x151b28, metalness: 0.55, roughness: 0.42 });
-    function bar(w, h, d, x, y, z, mat) {
+    /* Thick stepped outer bezel at z = 0 (no center mullions) */
+    var bezelScale = Math.max(0.75, fit);
+    var bw = 0.11 * bezelScale, bd = 0.08;
+    var lw = 0.022 * bezelScale, ld = 0.028;
+    var tw = 0.005;
+    var frameMat = new THREE.MeshStandardMaterial({ color: 0x182030, metalness: 0.55, roughness: 0.38 });
+    function bar(w, h, d, x, y, zz, mat) {
       var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      b.position.set(x, y, z);
+      b.position.set(x, y, zz);
       scene.add(b);
       return b;
     }
-    bar(0.05, 2 * hh, 0.03, -(hw - 0.025), 0, 0, frameMat);
-    bar(0.05, 2 * hh, 0.03, hw - 0.025, 0, 0, frameMat);
-    bar(2 * hw, 0.05, 0.03, 0, hh - 0.025, 0, frameMat);
-    bar(2 * hw, 0.05, 0.03, 0, -(hh - 0.025), 0, frameMat);
-    /* Inner bevel lip, shifted slightly toward the viewer */
-    var lipMat = new THREE.MeshStandardMaterial({ color: 0x2c3648, metalness: 0.55, roughness: 0.42 });
-    bar(0.012, 2 * hh - 0.1, 0.012, -(hw - 0.05 - 0.006), 0, 0.006, lipMat);
-    bar(0.012, 2 * hh - 0.1, 0.012, hw - 0.05 - 0.006, 0, 0.006, lipMat);
-    bar(2 * hw - 0.1, 0.012, 0.012, 0, hh - 0.05 - 0.006, 0.006, lipMat);
-    bar(2 * hw - 0.1, 0.012, 0.012, 0, -(hh - 0.05 - 0.006), 0.006, lipMat);
+    bar(bw, 2 * hh, bd, -(hw - bw / 2), 0, 0, frameMat);
+    bar(bw, 2 * hh, bd, hw - bw / 2, 0, 0, frameMat);
+    bar(2 * hw, bw, bd, 0, hh - bw / 2, 0, frameMat);
+    bar(2 * hw, bw, bd, 0, -(hh - bw / 2), 0, frameMat);
+    /* Stepped inner bevel lip, slightly toward the viewer */
+    var lipMat = new THREE.MeshStandardMaterial({ color: 0x36445c, metalness: 0.6, roughness: 0.32 });
+    var lipX = hw - bw - lw / 2, lipY = hh - bw - lw / 2;
+    bar(lw, 2 * (hh - bw), ld, -lipX, 0, 0.012, lipMat);
+    bar(lw, 2 * (hh - bw), ld, lipX, 0, 0.012, lipMat);
+    bar(2 * (hw - bw), lw, ld, 0, lipY, 0.012, lipMat);
+    bar(2 * (hw - bw), lw, ld, 0, -lipY, 0.012, lipMat);
+    /* Crisp inner highlight trim */
+    var trimMat = new THREE.MeshStandardMaterial({ color: 0x4f6282, metalness: 0.6, roughness: 0.32 });
+    var trimX = hw - bw - lw - tw / 2, trimY = hh - bw - lw - tw / 2;
+    var trimD = 0.012, trimZ = 0.012 + ld / 2 - trimD / 2 + 0.001;
+    bar(tw, 2 * (hh - bw - lw), trimD, -trimX, 0, trimZ, trimMat);
+    bar(tw, 2 * (hh - bw - lw), trimD, trimX, 0, trimZ, trimMat);
+    bar(2 * (hw - bw - lw), tw, trimD, 0, trimY, trimZ, trimMat);
+    bar(2 * (hw - bw - lw), tw, trimD, 0, -trimY, trimZ, trimMat);
 
-    /* Cross mullions */
-    var mullionMat = new THREE.MeshStandardMaterial({ color: 0x232c3d, metalness: 0.6, roughness: 0.35 });
-    bar(0.014, 2 * hh, 0.018, 0, 0, 0, mullionMat);
-    bar(2 * hw, 0.014, 0.018, 0, 0, 0, mullionMat);
-
-    /* Faint glass pane just behind the mullions, drawn after the solids so they can occlude it */
-    var glass = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw, 2 * hh), new THREE.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: 0.04, depthWrite: false, depthTest: true }));
+    /* Faint glass pane across the inner opening, drawn after the solids so they can occlude it */
+    var openW = 2 * (hw - bw - lw - tw), openH = 2 * (hh - bw - lw - tw);
+    var glass = new THREE.Mesh(new THREE.PlaneGeometry(openW, openH), new THREE.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: 0.035, depthWrite: false, depthTest: true }));
     glass.position.set(0, 0, -0.004);
     glass.renderOrder = 3;
     scene.add(glass);
