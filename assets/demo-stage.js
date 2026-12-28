@@ -74,6 +74,10 @@
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b0f19);
     scene.fog = new THREE.FogExp2(0x070a12, 0.06);
+    staticGroup = new THREE.Group();
+    floatingGroup = new THREE.Group();
+    scene.add(staticGroup);
+    scene.add(floatingGroup);
     /* Architectural lighting so faceted solids show directional shading */
     scene.add(new THREE.AmbientLight(0x94a3b8, 0.55));
     var keyLight = new THREE.DirectionalLight(0xe2e8f0, 1.4);
@@ -160,8 +164,8 @@
     var cube = solidShape(new THREE.BoxGeometry(0.42 * fit, 0.42 * fit, 0.42 * fit), 0x0c4a6e, 0x082f49, 0x38bdf8, 0.86);
     cube.position.set(cubeX, -0.25 * fit, -4.5);
     cube.rotation.set(0.42, 0.55, 0.15);
-    scene.add(cube);
-    scene.add(stalk(cubeX, -0.46 * fit, -4.5, 0x38bdf8));
+    staticGroup.add(cube);
+    staticGroup.add(stalk(cubeX, -0.46 * fit, -4.5, 0x38bdf8));
     spinners.push({ obj: cube, speed: 0.25 });
 
     /* Mid-chamber lit octahedron on a stalk at z = -3.0 */
@@ -169,8 +173,8 @@
     var oct = solidShape(new THREE.OctahedronGeometry(0.30 * fit), 0x065f46, 0x022c22, 0x34d399, 0.86);
     oct.position.set(octX, -0.20 * fit, -3.0);
     oct.rotation.set(-0.38, 0.50, 0.22);
-    scene.add(oct);
-    scene.add(stalk(octX, -0.5 * fit, -3.0, 0x34d399));
+    staticGroup.add(oct);
+    staticGroup.add(stalk(octX, -0.5 * fit, -3.0, 0x34d399));
     spinners.push({ obj: oct, speed: -0.35 });
 
     /* Foreground lit solids at z = -1.6, left (cube) and right (icosahedron) */
@@ -178,23 +182,26 @@
     var fgLeft = solidShape(new THREE.BoxGeometry(0.24 * fit, 0.24 * fit, 0.24 * fit), 0x92400e, 0x451a03, 0xfbbf24, 0.96);
     fgLeft.position.set(-tx, 0.36 * fit, -1.6);
     fgLeft.rotation.set(0.52, 0.68, 0.22);
-    scene.add(fgLeft);
-    scene.add(stalk(-tx, 0.36 * fit - 0.14 * fit, -1.6, 0xfbbf24));
+    staticGroup.add(fgLeft);
+    staticGroup.add(stalk(-tx, 0.36 * fit - 0.14 * fit, -1.6, 0xfbbf24));
     spinners.push({ obj: fgLeft, speed: 0.22 });
 
     var fgRight = solidShape(new THREE.IcosahedronGeometry(0.16 * fit, 0), 0x0e7490, 0x083344, 0x38bdf8, 0.96);
     fgRight.position.set(tx, 0.36 * fit, -1.6);
     fgRight.rotation.set(0.45, -0.60, 0.18);
-    scene.add(fgRight);
-    scene.add(stalk(tx, 0.36 * fit - 0.16 * fit, -1.6, 0x38bdf8));
+    staticGroup.add(fgRight);
+    staticGroup.add(stalk(tx, 0.36 * fit - 0.16 * fit, -1.6, 0x38bdf8));
     spinners.push({ obj: fgRight, speed: -0.26 });
 
     /* Near-glass lit octahedron slightly in front of the glass, lower-left */
     var near = solidShape(new THREE.OctahedronGeometry(0.15 * fit, 0), 0x3730a3, 0x1e1b4b, 0x818cf8, 0.96);
     near.position.set(-Math.min(hw * 0.56, 0.62 * fit), -0.56 * fit, 0.20);
     near.rotation.set(0.48, 0.62, 0.25);
-    scene.add(near);
+    staticGroup.add(near);
     spinners.push({ obj: near, speed: 0.20 });
+
+    buildFloaters(fit);
+    applySceneStyle();
 
     camera = new THREE.PerspectiveCamera();
   }
@@ -252,18 +259,23 @@
     }
     if (settled()) { current.x = target.x; current.y = target.y; current.z = target.z; }
     var spinning = idleSpinAllowed();
-    if (spinning) {
+    if (spinning && !(staticGroup && staticGroup.visible === false)) {
       spinners.forEach(function (s) {
         if (s.axis === "z") s.obj.rotation.z += s.speed * dt;
         else { s.obj.rotation.y += s.speed * dt; s.obj.rotation.x += s.speed * 0.6 * dt; }
       });
+    }
+    var floatingActive = !!(floatingGroup && floatingGroup.visible && webglState === "on");
+    if (floatingActive) {
+      floatClock += dt * (motionAllowed() ? 1 : 0.5);
+      updateFloaters();
     }
     updateReadout(false);
     if (renderer && scene && camera) {
       applyOffAxis(camera, current.x, current.y, current.z, halfW, HALF_H);
       renderer.render(scene, camera);
     }
-    if (!settled() || spinning) schedule();
+    if (!settled() || spinning || floatingActive) schedule();
   }
 
   function schedule() {
@@ -412,9 +424,14 @@
     getWebGLState: function () { return webglState; },
     applyOffAxis: applyOffAxis,
     refreshStatus: function () { updateReadout(true); },
+    getSceneStyle: function () { return sceneStyle; },
     getDebug: function () {
       return {
         mode: mode,
+        sceneStyle: sceneStyle,
+        staticVisible: staticGroup ? staticGroup.visible : null,
+        floatingVisible: floatingGroup ? floatingGroup.visible : null,
+        floaterCount: floaters.length,
         webgl: webglState,
         current: { ex: current.x, ey: current.y, ez: current.z },
         target: { ex: target.x, ey: target.y, ez: target.z },
@@ -469,6 +486,7 @@
     else requestRender();
   });
   function onModeChange() {
+    if (!motionAllowed() && sceneStyle === "floating") { sceneStyle = "static"; applySceneStyle(); }
     if (!motionAllowed()) { target = { x: 0, y: 0, z: tune.ez0 }; current = { x: 0, y: 0, z: tune.ez0 }; }
     root.classList.toggle("demo-static", !motionAllowed());
     updateInputLabel();
@@ -476,6 +494,143 @@
   }
   document.addEventListener("tzp:flat-change", onModeChange);
   if (reducedMq.addEventListener) reducedMq.addEventListener("change", onModeChange);
+
+  /* ---------- Static / Floating scene style ---------- */
+  var sceneStyle = "static"; /* "static" | "floating"; never persisted */
+  var staticGroup = null, floatingGroup = null;
+  var floaters = [];
+  var floatClock = 0; /* seconds of floating animation time; kept across rebuilds */
+  var floatHw = 1, floatFit = 1;
+  var sceneButtons = [];
+
+  var FLOAT_Z_BACK = -DEPTH + 0.15;
+  var FLOAT_Z_FRONT = -0.30;
+  var FLOAT_PALETTE = [
+    [0x0c4a6e, 0x082f49, 0x38bdf8],
+    [0x065f46, 0x022c22, 0x34d399],
+    [0x92400e, 0x451a03, 0xfbbf24],
+    [0x0e7490, 0x083344, 0x38bdf8],
+    [0x3730a3, 0x1e1b4b, 0x818cf8]
+  ];
+
+  function smoothstep(a, b, x) {
+    var t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  /* Deterministic pseudo-random value in [0, 1) from an integer seed. */
+  function seeded(n) {
+    var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function buildFloaters(fit) {
+    floaters = [];
+    floatHw = halfW;
+    floatFit = fit;
+    var count = isMobileView() ? 12 : 16;
+    var geos = [
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.OctahedronGeometry(1, 0),
+      new THREE.IcosahedronGeometry(1, 0)
+    ];
+    var radii = [Math.sqrt(3) / 2, 1, 1];
+    var laneScale = Math.min(halfW, 1.2);
+    for (var i = 0; i < count; i++) {
+      var gi = i % 3;
+      var pal = FLOAT_PALETTE[i % FLOAT_PALETTE.length];
+      var geo = geos[gi];
+      var group = new THREE.Group();
+      var meshMat = new THREE.MeshStandardMaterial({
+        color: pal[0], emissive: pal[1], emissiveIntensity: 0.32, roughness: 0.36, metalness: 0.2,
+        flatShading: true, transparent: true, opacity: 0, depthWrite: true
+      });
+      var edgeMat = new THREE.LineBasicMaterial({ color: pal[2], transparent: true, opacity: 0, depthWrite: false });
+      var mesh = new THREE.Mesh(geo, meshMat);
+      var edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 1), edgeMat);
+      edges.scale.setScalar(1.004);
+      group.add(mesh);
+      group.add(edges);
+      var size = 0.16 + 0.14 * seeded(i * 7 + 1);
+      group.scale.setScalar(size * fit);
+      floatingGroup.add(group);
+      /* Lanes: spread across x, alternating sides so neighbours in phase are far apart. */
+      var laneT = ((i * 5) % count) / (count - 1); /* 0..1, scrambled order */
+      var laneX = (-0.62 + 1.24 * laneT) * laneScale;
+      var laneY = -0.55 + 1.10 * seeded(i * 7 + 2);
+      var sign = i % 2 === 0 ? 1 : -1;
+      floaters.push({
+        obj: group,
+        meshMat: meshMat,
+        edgeMat: edgeMat,
+        baseOpacity: 0.9,
+        edgeOpacity: 0.92,
+        radius: radii[gi] * size * fit,
+        laneX: laneX,
+        laneY: laneY,
+        phase: (i / count + 0.37 / count * seeded(i * 7 + 3)) % 1,
+        speed: 0.030 + 0.018 * seeded(i * 7 + 4),
+        orbitRx: 0.04 + 0.08 * seeded(i * 7 + 5),
+        orbitRy: 0.04 + 0.08 * seeded(i * 7 + 6),
+        orbitRate: 0.25 + 0.25 * seeded(i * 7 + 7),
+        orbitPhase: seeded(i * 7 + 8) * Math.PI * 2,
+        spinX: sign * (0.12 + 0.23 * seeded(i * 7 + 9)),
+        spinY: -sign * (0.12 + 0.23 * seeded(i * 7 + 10)),
+        spinZ: (i % 3 === 0 ? -1 : 1) * (0.12 + 0.23 * seeded(i * 7 + 11)),
+        rot0x: seeded(i * 7 + 12) * Math.PI,
+        rot0y: seeded(i * 7 + 13) * Math.PI,
+        rot0z: seeded(i * 7 + 14) * Math.PI
+      });
+    }
+    updateFloaters();
+  }
+
+  /* In-place updates only: no allocations per frame. */
+  function updateFloaters() {
+    for (var i = 0; i < floaters.length; i++) {
+      var s = floaters[i];
+      var u = s.phase + floatClock * s.speed;
+      u = u - Math.floor(u);
+      var z = FLOAT_Z_BACK + (FLOAT_Z_FRONT - FLOAT_Z_BACK) * u;
+      var x = s.laneX + s.orbitRx * Math.sin(s.orbitPhase + floatClock * s.orbitRate);
+      var y = s.laneY + s.orbitRy * Math.cos(s.orbitPhase * 1.3 + floatClock * s.orbitRate * 0.8);
+      var xLim = 0.9 * floatHw - s.radius;
+      var yLim = 0.88 * HALF_H - s.radius;
+      if (xLim < 0) xLim = 0;
+      if (yLim < 0) yLim = 0;
+      x = clamp(x, -xLim, xLim);
+      y = clamp(y, -yLim, yLim);
+      s.obj.position.set(x, y, z);
+      s.obj.rotation.set(s.rot0x + floatClock * s.spinX, s.rot0y + floatClock * s.spinY, s.rot0z + floatClock * s.spinZ);
+      var f = smoothstep(0, 0.10, u) * (1 - smoothstep(0.86, 1.0, u));
+      s.meshMat.opacity = s.baseOpacity * f;
+      s.edgeMat.opacity = s.edgeOpacity * f;
+      s.obj.visible = f > 0.01;
+    }
+  }
+
+  function applySceneStyle() {
+    if (staticGroup) staticGroup.visible = sceneStyle === "static";
+    if (floatingGroup) floatingGroup.visible = sceneStyle === "floating";
+    for (var i = 0; i < sceneButtons.length; i++) {
+      sceneButtons[i].setAttribute("aria-pressed", sceneButtons[i].getAttribute("data-scene-style") === sceneStyle ? "true" : "false");
+    }
+  }
+
+  function setSceneStyle(s) {
+    if ((s !== "static" && s !== "floating") || s === sceneStyle) return;
+    sceneStyle = s;
+    applySceneStyle();
+    requestRender();
+  }
+
+  function initSceneToggle() {
+    sceneButtons = Array.prototype.slice.call(document.querySelectorAll("[data-scene-toggle] [data-scene-style]"));
+    sceneButtons.forEach(function (b) {
+      b.addEventListener("click", function () { setSceneStyle(b.getAttribute("data-scene-style")); });
+    });
+    applySceneStyle();
+  }
 
   /* ---------- Tuning panel (PR #7) ---------- */
   var TUNE_KEY = "tzp-demo-tuning-v1";
@@ -651,6 +806,7 @@
     updateInputLabel();
     updateReadout(true);
     initTuningPanel();
+    initSceneToggle();
     startWebGL();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
