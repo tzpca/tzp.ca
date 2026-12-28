@@ -2,6 +2,35 @@
   "schemaVersion": 1,
   "posts": [
     {
+      "slug": "project-bubble-blender-2d-rig",
+      "title": "From 8×16 Silhouettes to a Blender 2D Rig",
+      "date": "2026-12-28",
+      "category": "Build Log",
+      "summary": "Shipping Project Bubble's first playable prototype, shaping a mischievous purple mascot from an 8×16 pixel grid, and trading 815 lines of hand-coded SVG animation for a headless Blender 2D mesh rig.",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Milestone 1 of [Project Bubble](https://tzpca.github.io/bubble/) ([source](https://github.com/tzpca/bubble)) is live—a browser-based Bubble Pop whole-word game for ages 1–6 with selectable themes, custom backgrounds, speed and density controls, and swappable word decks."
+        },
+        {
+          "type": "paragraph",
+          "text": "With the core loop working, we turned to the main mascot: a small, cute purple monster with a secretly meddlesome, mischievous streak. Rather than jumping straight to high-resolution concept art, we started from heavily pixelated 8×16 silhouettes—treating dark border pixels as part of the character rather than black outlines—and locked in a flat 2D cartoon look across three poses: *Cute*, *Scheming*, and *Caught*."
+        },
+        {
+          "type": "paragraph",
+          "text": "Animating that mascot cleanly in the browser turned into its own experiment. A hand-coded SVG prototype in plain JavaScript took 815 lines of code, drifted visually from the locked 2D reference, and grew harder to maintain with every blink, ear twitch, or tail sway."
+        },
+        {
+          "type": "paragraph",
+          "text": "To test a better pipeline, we ran a six-step headless Blender 5.3.1 trial. Splitting the mascot into 22 transparent PNG parts on layered planes—using 12×12 deforming meshes with shader-masked eyelids and pupils—gave us smooth secondary motion and an exact match to the 2D art. On CPU Cycles, it rendered at roughly 0.13 seconds per frame across a 72-frame *idle* loop (with a snappy 4-frame blink) and 60-frame *scheming* and *caught* actions."
+        },
+        {
+          "type": "paragraph",
+          "text": "Packaging for the browser surfaced one last bottleneck: encoding animated WebP with Python Pillow took over four minutes per clip, while switching to *ffmpeg* cut that to a few seconds. The full three-clip set now exports as 384×384 transparent WebP sprite sheets totaling about 2.2 MB and plays back in 39 lines of vanilla JavaScript."
+        }
+      ]
+    },
+    {
       "slug": "crossing-the-glass",
       "title": "Crossing the Glass",
       "date": "2026-12-27",
