@@ -2,6 +2,35 @@
   "schemaVersion": 1,
   "posts": [
     {
+      "slug": "crossing-the-glass",
+      "title": "Crossing the Glass",
+      "date": "2026-12-27",
+      "category": "Research",
+      "summary": "Perceptual lessons from pushing off-axis 3D objects past the screen plane—motion parallax, per-fragment depth fades, frame-break cues, and live tracking tuning.",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "A second round of experiments on the [3D demo](https://tzpca.github.io/tzp.ca/demo.html) surfaced a handful of perceptual lessons that don't show up in a projection matrix."
+        },
+        {
+          "type": "paragraph",
+          "text": "First, frozen scenes hide their own depth. Strict off-axis projection works best when the viewer actively shifts their head; sit still, and a static 3D chamber collapses back into a flat drawing. Letting objects drift continuously through depth adds motion parallax that reads as three-dimensional even without head movement, while head tracking still pivots the room around them."
+        },
+        {
+          "type": "paragraph",
+          "text": "Second, stopping behind z = 0 plays it too safe. Objects that glide all the way past the glass plane into positive z—growing until a dead-center pass fills the entire viewport—trigger a much stronger pop-out cue than anything confined inside the box. The catch is how they exit. Fading a solid's opacity uniformly as it nears the camera makes it vanish like a ghost in midair; switching to a per-fragment depth fade lets the front faces dissolve before the rear, so the shape feels like it actually passed the lens."
+        },
+        {
+          "type": "paragraph",
+          "text": "Third, reference planes are tricky. A dense wireframe grid amplifies every tiny jitter in a webcam tracker and competes with the foreground. Replacing it with a z = 0 window frame gives objects something concrete to occlude as they break the plane—a classic frame-break cue—though heavy center crossbars quickly become their own distraction. Making the frame subtle enough to anchor depth without getting in the way is still an open tuning problem."
+        },
+        {
+          "type": "paragraph",
+          "text": "Finally, headless verification only proves the math. Exposing the raw tracking constants (xyGain, zGain, smoothing, and lightweight nose-and-ear head-turn blending) directly in a live tuning panel turned out to be far more useful than guessing numbers from synthetic camera coordinates."
+        }
+      ]
+    },
+    {
       "slug": "notes-from-a-headless-browser",
       "title": "Notes from a Headless Browser",
       "date": "2026-12-27",
