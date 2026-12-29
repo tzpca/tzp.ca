@@ -21,7 +21,7 @@
     },
     {
       "id": "curator",
-      "col": 3,
+      "col": 2,
       "row": 0,
       "category": "VERBIAGE",
       "color": "#a78bfa",
@@ -77,8 +77,8 @@
     },
     {
       "id": "procurement",
-      "col": 0,
-      "row": 3,
+      "col": 1,
+      "row": 2,
       "category": "SHARED SERVICE",
       "color": "#fb923c",
       "icon": "cart",
@@ -99,7 +99,7 @@
     },
     {
       "id": "ci",
-      "col": 3,
+      "col": 4,
       "row": 2,
       "category": "AUTOMATION",
       "color": "#38bdf8",
@@ -109,25 +109,14 @@
       "status": "green"
     },
     {
-      "id": "codecloud",
+      "id": "cloud",
       "col": 3,
-      "row": 3,
+      "row": 2,
       "category": "CLOUD AGENT",
       "color": "#34d399",
       "icon": "bot",
-      "title": "Fresh Cloud Agent",
-      "subtitle": "Per PR · Code · Unit Tests · PR",
-      "status": "green"
-    },
-    {
-      "id": "qacloud",
-      "col": 2,
-      "row": 3,
-      "category": "CLOUD AGENT",
-      "color": "#a78bfa",
-      "icon": "bot",
-      "title": "Fresh Cloud Agent",
-      "subtitle": "Per PR · Black-Box E2E · tests/e2e/",
+      "title": "Cloud Coding Agents",
+      "subtitle": "1 Fresh Agent / PR · Code, Unit & E2E Tests",
       "status": "green"
     }
   ],
@@ -188,7 +177,7 @@
       "color": "#34d399",
       "label": "PR / escalations",
       "labelAnchor": [
-        0,
+        -40,
         25
       ]
     },
@@ -196,7 +185,7 @@
       "from": "pm",
       "to": "code",
       "fromSide": "bottom",
-      "toSide": "bottom",
+      "toSide": "top",
       "color": "#fbbf24",
       "dashed": true,
       "label": "Fast path ↔ (quick edits)"
@@ -207,43 +196,38 @@
       "fromSide": "bottom",
       "toSide": "top",
       "color": "#a78bfa",
-      "label": "Acceptance criteria"
+      "label": "Acceptance criteria",
+      "labelAnchor": [
+        -110,
+        0
+      ]
     },
     {
       "from": "ci",
       "to": "code",
       "fromSide": "top",
-      "toSide": "bottom",
+      "toSide": "right",
       "color": "#38bdf8",
       "label": "Pass / fail + preview",
-      "labelAnchor": [
-        100,
-        0
-      ]
+      "labelAnchor": "edge"
     },
     {
       "from": "ci",
       "to": "test",
-      "fromSide": "left",
-      "toSide": "right",
+      "fromSide": "bottom",
+      "toSide": "bottom",
       "color": "#38bdf8",
       "label": "Preview & test run",
-      "labelAnchor": [
-        0,
-        34
-      ]
+      "labelAnchor": "edge"
     },
     {
       "from": "test",
       "to": "code",
       "fromSide": "right",
-      "toSide": "left",
+      "toSide": "bottom",
       "color": "#fb7185",
       "label": "Fixes (max 3x)",
-      "labelAnchor": [
-        -72,
-        0
-      ]
+      "labelAnchor": "edge"
     },
     {
       "from": "test",
@@ -251,7 +235,11 @@
       "fromSide": "top",
       "toSide": "bottom",
       "color": "#34d399",
-      "label": "Independent QA pass"
+      "label": "Independent QA pass",
+      "labelAnchor": [
+        60,
+        45
+      ]
     },
     {
       "from": "pm",
@@ -297,7 +285,7 @@
     {
       "from": "gd",
       "to": "procurement",
-      "fromSide": "top",
+      "fromSide": "left",
       "toSide": "left",
       "color": "#fb923c",
       "dashed": true,
@@ -307,7 +295,7 @@
       "from": "planner",
       "to": "procurement",
       "fromSide": "bottom",
-      "toSide": "top",
+      "toSide": "right",
       "color": "#fb923c",
       "dashed": true,
       "label": "Research & docs",
@@ -316,8 +304,8 @@
     {
       "from": "code",
       "to": "procurement",
-      "fromSide": "right",
-      "toSide": "bottom",
+      "fromSide": "bottom",
+      "toSide": "right",
       "color": "#fb923c",
       "dashed": true,
       "label": "Libs & deps",
@@ -326,7 +314,7 @@
     {
       "from": "test",
       "to": "procurement",
-      "fromSide": "bottom",
+      "fromSide": "left",
       "toSide": "right",
       "color": "#fb923c",
       "dashed": true,
@@ -344,36 +332,32 @@
     },
     {
       "from": "code",
-      "to": "codecloud",
-      "fromSide": "right",
-      "toSide": "right",
+      "to": "cloud",
+      "fromSide": "bottom",
+      "toSide": "top",
       "color": "#34d399",
       "label": "Launch fresh agent / PR",
       "labelAnchor": "edge"
     },
     {
-      "from": "codecloud",
-      "to": "ci",
-      "fromSide": "top",
-      "toSide": "bottom",
-      "color": "#38bdf8",
-      "label": "PR commits (code + unit tests)"
-    },
-    {
-      "from": "test",
-      "to": "qacloud",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "color": "#a78bfa",
-      "label": "Launch fresh agent / PR"
-    },
-    {
-      "from": "qacloud",
+      "from": "cloud",
       "to": "ci",
       "fromSide": "right",
       "toSide": "left",
       "color": "#38bdf8",
-      "label": "E2E test commits"
+      "label": "PR commits (code, unit & E2E tests)"
+    },
+    {
+      "from": "test",
+      "to": "cloud",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "#a78bfa",
+      "label": "Launch fresh agent / PR",
+      "labelAnchor": [
+        40,
+        0
+      ]
     }
   ]
 }

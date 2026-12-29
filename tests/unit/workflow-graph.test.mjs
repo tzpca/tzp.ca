@@ -19,18 +19,18 @@ function hasDetails(value) {
   return Object.values(value).some(hasDetails);
 }
 
-test("workflow data has 11 nodes and 25 valid edges on a 4 by 4 grid", () => {
-  assert.equal(graph.nodes.length, 11);
-  assert.equal(graph.edges.length, 25);
+test("workflow data has 10 nodes and 24 valid edges on a 5 by 3 grid", () => {
+  assert.equal(graph.nodes.length, 10);
+  assert.equal(graph.edges.length, 24);
   const ids = new Set(graph.nodes.map((n) => n.id));
   assert.equal(ids.size, graph.nodes.length, "node ids are unique");
-  assert.ok(ids.has("codecloud"));
-  assert.ok(ids.has("qacloud"));
+  assert.ok(ids.has("cloud"));
+  for (const removed of ["codecloud", "qacloud"]) assert.equal(ids.has(removed), false, removed + " must be removed");
   const cells = new Set();
   for (const n of graph.nodes) {
     assert.equal(hasDetails(n), false, n.id + " must not contain details");
-    for (const key of ["col", "row"]) {
-      assert.ok(Number.isInteger(n[key]) && n[key] >= 0 && n[key] <= 3, n.id + " has invalid " + key);
+    for (const [key, max] of [["col", 4], ["row", 2]]) {
+      assert.ok(Number.isInteger(n[key]) && n[key] >= 0 && n[key] <= max, n.id + " has invalid " + key);
     }
     const cell = n.col + "," + n.row;
     assert.equal(cells.has(cell), false, "overlapping grid cell " + cell);
@@ -43,6 +43,7 @@ test("workflow data has 11 nodes and 25 valid edges on a 4 by 4 grid", () => {
 });
 
 test("workflow data contains no private or internal identifiers", () => {
+  assert.equal(hasDetails(graph), false, "workflow data must not contain details");
   assertPublic(jsonText);
 });
 

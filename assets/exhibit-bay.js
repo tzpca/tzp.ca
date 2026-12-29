@@ -18,9 +18,9 @@
   var root = document.documentElement;
 
   var VB_W = 800, VB_H = 600;
-  var NODE_W = 168, NODE_H = 68;
-  var COL_X = [24, 216, 408, 600];
-  var ROW_Y = [24, 180, 336, 492];
+  var NODE_W = 136, NODE_H = 76;
+  var COL_X = [16, 174, 332, 490, 648];
+  var ROW_Y = [44, 262, 480];
 
   var LABELS = {
     gd: ["Design", "SVG / Visuals"],
@@ -32,8 +32,7 @@
     procurement: ["Procurement", "Sources · Docs"],
     test: ["Test / QA", "Dispatcher"],
     ci: ["CI / CD", "Deploy"],
-    codecloud: ["Cloud Agent", "Code · Unit · PR"],
-    qacloud: ["Cloud Agent", "Black-Box E2E"]
+    cloud: ["Cloud Agents", "Code · Unit · E2E"]
   };
   var STATES = ["idle", "active", "waiting", "done"];
   var STATE_TEXT = { idle: "idle", active: "active", waiting: "waiting", done: "done" };
@@ -81,7 +80,8 @@
         var mx = (a.x + b.x) / 2;
         pts.push({ x: mx, y: a.y }, { x: mx, y: b.y });
       } else {
-        var ox = a.nx < 0 ? Math.min(a.x, b.x) - 22 : Math.max(a.x, b.x) + 22;
+        var gap = (COL_X[1] - COL_X[0] - NODE_W) / 2;
+        var ox = a.nx < 0 ? Math.min(a.x, b.x) - gap : Math.max(a.x, b.x) + gap;
         pts.push({ x: ox, y: a.y }, { x: ox, y: b.y });
       }
     } else if (!aH && !bH) {
@@ -299,11 +299,7 @@
     var routed = validEdges.map(function (e) {
       var total = pairCount[e._pairKey];
       var off = 0;
-      /* Keep the offset direction consistent for both directions of a pair. */
-      if (total > 1) {
-        var first = e.from < e.to;
-        off = (e._pairIndex === 0) === first ? -9 : 9;
-      }
+      if (total > 1) off = e._pairIndex === 0 ? -9 : 9;
       var a = sidePoint(nodesById[e.from]._rect, e.fromSide || "right", off);
       var b = sidePoint(nodesById[e.to]._rect, e.toSide || "left", off);
       return { a: a, b: b, pts: route(a, b), direct: false };
@@ -415,12 +411,12 @@
       var labels = LABELS[n.id] || [n.title || n.id, n.subtitle || ""];
       var g = svg("g", { "class": "wf-node-group", "data-node": n.id, "data-state": "idle" });
       g.appendChild(svg("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 8, "class": "wf-node" + (n.highlight ? " wf-node-hi" : "") }));
-      g.appendChild(svg("rect", { x: r.x + 12, y: r.y + 14, width: 10, height: 10, rx: 2, fill: safeColor(n.color), opacity: "0.9" }));
-      var label = svg("text", { x: r.x + 30, y: r.y + 24, "class": "wf-label" });
+      g.appendChild(svg("rect", { x: r.x + 8, y: r.y + 15, width: 8, height: 8, rx: 2, fill: safeColor(n.color), opacity: "0.9" }));
+      var label = svg("text", { x: r.x + 21, y: r.y + 24, "class": "wf-label" });
       label.textContent = labels[0];
       var sub = svg("text", { x: r.x + 12, y: r.y + 52, "class": "wf-sub" });
       sub.textContent = labels[1];
-      var pip = svg("circle", { cx: r.x + r.w - 14, cy: r.y + 19, r: 3, "class": "wf-pip" });
+      var pip = svg("circle", { cx: r.x + r.w - 9, cy: r.y + 19, r: 3, "class": "wf-pip" });
       g.append(label, sub, pip);
       nodesSvg.appendChild(g);
 

@@ -6,7 +6,7 @@ Plain-English inventory of every permanent automated test for this repository. `
 
 | Test file | Type | What it verifies (plain English) | Owner |
 | --- | --- | --- | --- |
-| `tests/unit/workflow-graph.test.mjs` | Unit | The public workflow graph has 11 nodes and 25 edges, including both Cloud Agent nodes, valid grid positions and connections, and no internal details or private information. The fallback SVG is valid and has no scripts, event handlers, external references or private information. | `@Code` |
+| `tests/unit/workflow-graph.test.mjs` | Unit | The public workflow graph has 10 nodes and 24 edges on a 3-row × 5-column grid, including the shared Cloud Coding Agents node, valid grid positions and connections, and no internal details or private information. The fallback SVG is valid and has no scripts, event handlers, external references or private information. | `@Code` |
 
 ## Manual-only or intentionally not automated
 
