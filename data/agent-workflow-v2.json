@@ -72,13 +72,13 @@
       "color": "#34d399",
       "icon": "code",
       "title": "Code",
-      "subtitle": "Code · Unit Tests · Quick Edits",
+      "subtitle": "Stateless Dispatcher · Fresh Agent / PR",
       "status": "green"
     },
     {
       "id": "procurement",
       "col": 0,
-      "row": 2,
+      "row": 3,
       "category": "SHARED SERVICE",
       "color": "#fb923c",
       "icon": "cart",
@@ -94,7 +94,7 @@
       "color": "#a78bfa",
       "icon": "check",
       "title": "Test (QA)",
-      "subtitle": "Black-Box Tests · Preview QA · Sign-Off",
+      "subtitle": "QA Dispatcher · E2E Tests · Sign-Off",
       "status": "green"
     },
     {
@@ -106,6 +106,28 @@
       "icon": "zap",
       "title": "CI / GitHub Actions",
       "subtitle": "Build · Auto Tests · Secret Scan · Preview",
+      "status": "green"
+    },
+    {
+      "id": "codecloud",
+      "col": 3,
+      "row": 3,
+      "category": "CLOUD AGENT",
+      "color": "#34d399",
+      "icon": "bot",
+      "title": "Fresh Cloud Agent",
+      "subtitle": "Per PR · Code · Unit Tests · PR",
+      "status": "green"
+    },
+    {
+      "id": "qacloud",
+      "col": 2,
+      "row": 3,
+      "category": "CLOUD AGENT",
+      "color": "#a78bfa",
+      "icon": "bot",
+      "title": "Fresh Cloud Agent",
+      "subtitle": "Per PR · Black-Box E2E · tests/e2e/",
       "status": "green"
     }
   ],
@@ -188,18 +210,6 @@
       "label": "Acceptance criteria"
     },
     {
-      "from": "code",
-      "to": "ci",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "color": "#38bdf8",
-      "label": "PR push (build & test)",
-      "labelAnchor": [
-        -100,
-        0
-      ]
-    },
-    {
       "from": "ci",
       "to": "code",
       "fromSide": "top",
@@ -275,6 +285,16 @@
       ]
     },
     {
+      "from": "pm",
+      "to": "procurement",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "color": "#fb923c",
+      "dashed": true,
+      "label": "Product / content research",
+      "labelAnchor": "edge"
+    },
+    {
       "from": "gd",
       "to": "procurement",
       "fromSide": "top",
@@ -321,6 +341,39 @@
       "color": "#a78bfa",
       "label": "Verbiage ↔",
       "labelAnchor": "edge"
+    },
+    {
+      "from": "code",
+      "to": "codecloud",
+      "fromSide": "right",
+      "toSide": "right",
+      "color": "#34d399",
+      "label": "Launch fresh agent / PR",
+      "labelAnchor": "edge"
+    },
+    {
+      "from": "codecloud",
+      "to": "ci",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "color": "#38bdf8",
+      "label": "PR commits (code + unit tests)"
+    },
+    {
+      "from": "test",
+      "to": "qacloud",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "color": "#a78bfa",
+      "label": "Launch fresh agent / PR"
+    },
+    {
+      "from": "qacloud",
+      "to": "ci",
+      "fromSide": "right",
+      "toSide": "left",
+      "color": "#38bdf8",
+      "label": "E2E test commits"
     }
   ]
 }

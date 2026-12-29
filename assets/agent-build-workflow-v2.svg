@@ -1,369 +1,439 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" id="wfg" class="wfg theme-dark" width="2232.94" height="934" viewBox="0 0 2232.94 934" font-family="Inter, &#x27;Inter var&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, sans-serif" role="img" aria-label="Agent Build Workflow v2">
+<svg xmlns="http://www.w3.org/2000/svg" id="wfg" class="wfg theme-dark" width="2408.07" height="1195" viewBox="0 0 2408.07 1195" font-family="Inter, &#x27;Inter var&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, sans-serif" role="img" aria-label="Agent Build Workflow v2">
 <defs>
 <pattern id="wfg-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.2" fill="#1e263a"/></pattern>
 <linearGradient id="wfg-card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141926"/><stop offset="1" stop-color="#111622"/></linearGradient>
 <filter id="wfg-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.45"/></filter>
 <filter id="wfg-glow" x="-30%" y="-50%" width="160%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#6366f1" flood-opacity="0.55"/><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.45"/></filter>
 </defs>
-<rect class="wfg-bg" x="0" y="0" width="2232.94" height="934" fill="#0b0f19"/>
-<rect class="wfg-bg" x="0" y="0" width="2232.94" height="934" fill="url(#wfg-dots)"/>
+<rect class="wfg-bg" x="0" y="0" width="2408.07" height="1195" fill="#0b0f19"/>
+<rect class="wfg-bg" x="0" y="0" width="2408.07" height="1195" fill="url(#wfg-dots)"/>
 <g class="edges" fill="none">
 <g class="edge" data-from="human" data-to="pm">
-<path d="M404.73 459 L657.23 459" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="664.73,459 655.73,454.4 655.73,463.6" fill="#fbbf24"/>
+<path d="M404.73 424 L657.23 424" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="664.73,424 655.73,419.4 655.73,428.6" fill="#fbbf24"/>
 </g>
 <g class="edge" data-from="pm" data-to="human">
-<path d="M664.73 475 L412.23 475" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="404.73,475 413.73,470.4 413.73,479.6" fill="#fbbf24"/>
+<path d="M664.73 440 L412.23 440" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="404.73,440 413.73,435.4 413.73,444.6" fill="#fbbf24"/>
 </g>
 <g class="edge" data-from="pm" data-to="planner">
-<path d="M986.47 459 L1238.97 459" stroke="#818cf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1246.47,459 1237.47,454.4 1237.47,463.6" fill="#818cf8"/>
+<path d="M986.47 424 L1238.97 424" stroke="#818cf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1246.47,424 1237.47,419.4 1237.47,428.6" fill="#818cf8"/>
 </g>
 <g class="edge" data-from="planner" data-to="pm">
-<path d="M1246.47 475 L993.97 475" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="986.47,475 995.47,470.4 995.47,479.6" fill="#22d3ee"/>
+<path d="M1246.47 440 L993.97 440" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="986.47,440 995.47,435.4 995.47,444.6" fill="#22d3ee"/>
 </g>
 <g class="edge" data-from="planner" data-to="code">
-<path d="M1568.2 459 L1694.2 459 Q1698.2 459 1698.2 455 L1698.2 455 Q1698.2 451 1702.2 451 L1820.7 451" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1828.2,451 1819.2,446.4 1819.2,455.6" fill="#22d3ee"/>
+<path d="M1568.2 424 L1694.2 424 Q1698.2 424 1698.2 420 L1698.2 420 Q1698.2 416 1702.2 416 L1820.7 416" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1828.2,416 1819.2,411.4 1819.2,420.6" fill="#22d3ee"/>
 </g>
 <g class="edge" data-from="code" data-to="planner">
-<path d="M1828.2 467 L1702.2 467 Q1698.2 467 1698.2 471 L1698.2 471 Q1698.2 475 1694.2 475 L1575.7 475" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1568.2,475 1577.2,470.4 1577.2,479.6" fill="#34d399"/>
+<path d="M1828.2 432 L1702.2 432 Q1698.2 432 1698.2 436 L1698.2 436 Q1698.2 440 1694.2 440 L1575.7 440" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1568.2,440 1577.2,435.4 1577.2,444.6" fill="#34d399"/>
 </g>
 <g class="edge" data-from="pm" data-to="code">
-<path d="M825.6 520 L825.6 531 Q825.6 542 836.6 542 L1965.82 542 Q1973.07 542 1973.07 534.75 L1973.07 527.5" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
-<polygon points="1973.07,520 1968.47,529 1977.67,529" fill="#fbbf24"/>
+<path d="M833.6 485 L833.6 496 Q833.6 507 844.6 507 L1973.82 507 Q1981.07 507 1981.07 499.75 L1981.07 492.5" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
+<polygon points="1981.07,485 1976.47,494 1985.67,494" fill="#fbbf24"/>
 </g>
 <g class="edge" data-from="planner" data-to="test">
-<path d="M1407.34 520 L1407.34 611 Q1407.34 615 1403.34 615 L1403.34 615 Q1399.34 615 1399.34 619 L1399.34 702.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1399.34,710 1394.74,701 1403.94,701" fill="#a78bfa"/>
-</g>
-<g class="edge" data-from="code" data-to="ci">
-<path d="M1989.07 520 L1989.07 611 Q1989.07 615 1985.07 615 L1985.07 615 Q1981.07 615 1981.07 619 L1981.07 702.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1981.07,710 1976.47,701 1985.67,701" fill="#38bdf8"/>
+<path d="M1407.34 485 L1407.34 576 Q1407.34 580 1403.34 580 L1403.34 580 Q1399.34 580 1399.34 584 L1399.34 667.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1399.34,675 1394.74,666 1403.94,666" fill="#a78bfa"/>
 </g>
 <g class="edge" data-from="ci" data-to="code">
-<path d="M1997.07 710 L1997.07 619 Q1997.07 615 2001.07 615 L2001.07 615 Q2005.07 615 2005.07 611 L2005.07 527.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="2005.07,520 2000.47,529 2009.67,529" fill="#38bdf8"/>
+<path d="M1989.07 675 L1989.07 584 Q1989.07 580 1993.07 580 L1993.07 580 Q1997.07 580 1997.07 576 L1997.07 492.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1997.07,485 1992.47,494 2001.67,494" fill="#38bdf8"/>
 </g>
 <g class="edge" data-from="ci" data-to="test">
-<path d="M1828.2 763 L1702.2 763 Q1698.2 763 1698.2 767 L1698.2 767 Q1698.2 771 1694.2 771 L1575.7 771" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1568.2,771 1577.2,766.4 1577.2,775.6" fill="#38bdf8"/>
+<path d="M1828.2 720 L1706.2 720 Q1698.2 720 1698.2 728 L1698.2 728 Q1698.2 736 1690.2 736 L1575.7 736" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1568.2,736 1577.2,731.4 1577.2,740.6" fill="#38bdf8"/>
 </g>
 <g class="edge" data-from="test" data-to="code">
-<path d="M1568.2 755 L1686.2 755 Q1698.2 755 1698.2 743 L1698.2 495 Q1698.2 483 1710.2 483 L1820.7 483" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1828.2,483 1819.2,478.4 1819.2,487.6" fill="#fb7185"/>
+<path d="M1568.2 720 L1686.2 720 Q1698.2 720 1698.2 708 L1698.2 460 Q1698.2 448 1710.2 448 L1820.7 448" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1828.2,448 1819.2,443.4 1819.2,452.6" fill="#fb7185"/>
 </g>
 <g class="edge" data-from="test" data-to="planner">
-<path d="M1415.34 710 L1415.34 619 Q1415.34 615 1419.34 615 L1419.34 615 Q1423.34 615 1423.34 611 L1423.34 527.5" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1423.34,520 1418.74,529 1427.94,529" fill="#34d399"/>
+<path d="M1415.34 675 L1415.34 584 Q1415.34 580 1419.34 580 L1419.34 580 Q1423.34 580 1423.34 576 L1423.34 492.5" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1423.34,485 1418.74,494 1427.94,494" fill="#34d399"/>
 </g>
 <g class="edge" data-from="pm" data-to="gd">
-<path d="M817.6 414 L817.6 323 Q817.6 319 821.6 319 L821.6 319 Q825.6 319 825.6 315 L825.6 231.5" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="825.6,224 821,233 830.2,233" fill="#f472b6"/>
+<path d="M817.6 379 L817.6 288 Q817.6 284 821.6 284 L821.6 284 Q825.6 284 825.6 280 L825.6 196.5" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="825.6,189 821,198 830.2,198" fill="#f472b6"/>
 </g>
 <g class="edge" data-from="planner" data-to="gd">
-<path d="M1399.34 414 L1399.34 183 Q1399.34 171 1387.34 171 L993.97 171" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
-<polygon points="986.47,171 995.47,166.4 995.47,175.6" fill="#f472b6"/>
+<path d="M1399.34 379 L1399.34 148 Q1399.34 136 1387.34 136 L993.97 136" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
+<polygon points="986.47,136 995.47,131.4 995.47,140.6" fill="#f472b6"/>
 </g>
 <g class="edge" data-from="pm" data-to="curator">
-<path d="M833.6 414 L833.6 403 Q833.6 392 844.6 392 L1794.2 392 Q1806.2 392 1806.2 380 L1806.2 178.25 Q1806.2 171 1813.45 171 L1820.7 171" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
-<polygon points="1828.2,171 1819.2,166.4 1819.2,175.6" fill="#a78bfa"/>
+<path d="M833.6 379 L833.6 368 Q833.6 357 844.6 357 L1794.2 357 Q1806.2 357 1806.2 345 L1806.2 143.25 Q1806.2 136 1813.45 136 L1820.7 136" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
+<polygon points="1828.2,136 1819.2,131.4 1819.2,140.6" fill="#a78bfa"/>
+</g>
+<g class="edge" data-from="pm" data-to="procurement">
+<path d="M817.6 485 L817.6 716 Q817.6 728 805.6 728 L247.87 728 Q235.87 728 235.87 740 L235.87 963.5" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
+<polygon points="235.87,971 231.27,962 240.47,962" fill="#fb923c"/>
 </g>
 <g class="edge" data-from="gd" data-to="procurement">
-<path d="M825.6 118 L825.6 107 Q825.6 96 814.6 96 L73 96 Q61 96 61 108 L61 755.75 Q61 763 68.25 763 L75.5 763" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
-<polygon points="83,763 74,758.4 74,767.6" fill="#fb923c"/>
+<path d="M825.6 83 L825.6 72 Q825.6 61 814.6 61 L73 61 Q61 61 61 73 L61 1016.75 Q61 1024 68.25 1024 L75.5 1024" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
+<polygon points="83,1024 74,1019.4 74,1028.6" fill="#fb923c"/>
 </g>
 <g class="edge" data-from="planner" data-to="procurement">
-<path d="M1391.34 520 L1391.34 603 Q1391.34 615 1379.34 615 L255.87 615 Q243.87 615 243.87 627 L243.87 702.5" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
-<polygon points="243.87,710 239.27,701 248.47,701" fill="#fb923c"/>
+<path d="M1391.34 485 L1391.34 496 Q1391.34 507 1380.34 507 L263.87 507 Q251.87 507 251.87 519 L251.87 963.5" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
+<polygon points="251.87,971 247.27,962 256.47,962" fill="#fb923c"/>
 </g>
 <g class="edge" data-from="code" data-to="procurement">
-<path d="M2149.94 467 L2160.94 467 Q2171.94 467 2171.94 478 L2171.94 826 Q2171.94 838 2159.94 838 L251.12 838 Q243.87 838 243.87 830.75 L243.87 823.5" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
-<polygon points="243.87,816 239.27,825 248.47,825" fill="#fb923c"/>
+<path d="M2149.94 424 L2160.94 424 Q2171.94 424 2171.94 435 L2171.94 1087 Q2171.94 1099 2159.94 1099 L251.12 1099 Q243.87 1099 243.87 1091.75 L243.87 1084.5" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
+<polygon points="243.87,1077 239.27,1086 248.47,1086" fill="#fb923c"/>
 </g>
 <g class="edge" data-from="test" data-to="procurement">
-<path d="M1407.34 816 L1407.34 827 Q1407.34 838 1396.34 838 L438.73 838 Q426.73 838 426.73 826 L426.73 770.25 Q426.73 763 419.48 763 L412.23 763" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
-<polygon points="404.73,763 413.73,758.4 413.73,767.6" fill="#fb923c"/>
+<path d="M1399.34 781 L1399.34 792 Q1399.34 803 1388.34 803 L438.73 803 Q426.73 803 426.73 815 L426.73 1016.75 Q426.73 1024 419.48 1024 L412.23 1024" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95" stroke-dasharray="6 5"/>
+<polygon points="404.73,1024 413.73,1019.4 413.73,1028.6" fill="#fb923c"/>
 </g>
 <g class="edge" data-from="planner" data-to="curator">
-<path d="M1415.34 414 L1415.34 331 Q1415.34 319 1427.34 319 L1977.07 319 Q1989.07 319 1989.07 307 L1989.07 231.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
-<polygon points="1989.07,224 1984.47,233 1993.67,233" fill="#a78bfa"/>
+<path d="M1415.34 379 L1415.34 296 Q1415.34 284 1427.34 284 L1977.07 284 Q1989.07 284 1989.07 272 L1989.07 196.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1989.07,189 1984.47,198 1993.67,198" fill="#a78bfa"/>
+</g>
+<g class="edge" data-from="code" data-to="codecloud">
+<path d="M2149.94 440 L2160.94 440 Q2171.94 440 2171.94 451 L2171.94 1016.75 Q2171.94 1024 2164.69 1024 L2157.44 1024" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="2149.94,1024 2158.94,1019.4 2158.94,1028.6" fill="#34d399"/>
+</g>
+<g class="edge" data-from="codecloud" data-to="ci">
+<path d="M1989.07 971 L1989.07 788.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1989.07,781 1984.47,790 1993.67,790" fill="#38bdf8"/>
+</g>
+<g class="edge" data-from="test" data-to="qacloud">
+<path d="M1415.34 781 L1415.34 872 Q1415.34 876 1411.34 876 L1411.34 876 Q1407.34 876 1407.34 880 L1407.34 963.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1407.34,971 1402.74,962 1411.94,962" fill="#a78bfa"/>
+</g>
+<g class="edge" data-from="qacloud" data-to="ci">
+<path d="M1568.2 1024 L1686.2 1024 Q1698.2 1024 1698.2 1012 L1698.2 748 Q1698.2 736 1710.2 736 L1820.7 736" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+<polygon points="1828.2,736 1819.2,731.4 1819.2,740.6" fill="#38bdf8"/>
 </g>
 </g>
 <g class="nodes">
 <g class="node" data-id="gd" tabindex="0">
-<rect x="664.73" y="118" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
-<rect x="665.73" y="119" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="680.73" y="133" width="36" height="36" rx="9" fill="#f472b6" fill-opacity=".14" stroke="#f472b6" stroke-opacity=".28"/>
-<g transform="translate(689.23 141.5) scale(0.79)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></g>
-<text x="728.73" y="147" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#f472b6">GRAPHICS</text>
-<text x="728.73" y="165.5" font-size="15" font-weight="650" fill="#f1f5f9">Graphic Designer</text>
-<line x1="680.73" y1="184" x2="970.47" y2="184" stroke="#1f2738" stroke-width="1"/>
-<text x="680.73" y="205" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Vector Art · Graphics · Assets</text>
-<rect class="status" x="966.47" y="131" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="825.6" cy="224" r="3.5" fill="#0b0f19" stroke="#f472b6" stroke-width="1.5"/>
-<circle class="port" cx="986.47" cy="171" r="3.5" fill="#0b0f19" stroke="#f472b6" stroke-width="1.5"/>
-<circle class="port" cx="825.6" cy="118" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="664.73" y="83" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="665.73" y="84" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="680.73" y="98" width="36" height="36" rx="9" fill="#f472b6" fill-opacity=".14" stroke="#f472b6" stroke-opacity=".28"/>
+<g transform="translate(689.23 106.5) scale(0.79)" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></g>
+<text x="728.73" y="112" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#f472b6">GRAPHICS</text>
+<text x="728.73" y="130.5" font-size="15" font-weight="650" fill="#f1f5f9">Graphic Designer</text>
+<line x1="680.73" y1="149" x2="970.47" y2="149" stroke="#1f2738" stroke-width="1"/>
+<text x="680.73" y="170" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Vector Art · Graphics · Assets</text>
+<rect class="status" x="966.47" y="96" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="825.6" cy="189" r="3.5" fill="#0b0f19" stroke="#f472b6" stroke-width="1.5"/>
+<circle class="port" cx="986.47" cy="136" r="3.5" fill="#0b0f19" stroke="#f472b6" stroke-width="1.5"/>
+<circle class="port" cx="825.6" cy="83" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
 </g>
 <g class="node" data-id="curator" tabindex="0">
-<rect x="1828.2" y="118" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
-<rect x="1829.2" y="119" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="1844.2" y="133" width="36" height="36" rx="9" fill="#a78bfa" fill-opacity=".14" stroke="#a78bfa" stroke-opacity=".28"/>
-<g transform="translate(1852.7 141.5) scale(0.79)" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></g>
-<text x="1892.2" y="147" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#a78bfa">VERBIAGE</text>
-<text x="1892.2" y="165.5" font-size="15" font-weight="650" fill="#f1f5f9">Curator</text>
-<line x1="1844.2" y1="184" x2="2133.94" y2="184" stroke="#1f2738" stroke-width="1"/>
-<text x="1844.2" y="205" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Verbiage · Copy · Wording</text>
-<rect class="status" x="2129.94" y="131" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="1828.2" cy="171" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
-<circle class="port" cx="1989.07" cy="224" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
+<rect x="1828.2" y="83" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="1829.2" y="84" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="1844.2" y="98" width="36" height="36" rx="9" fill="#a78bfa" fill-opacity=".14" stroke="#a78bfa" stroke-opacity=".28"/>
+<g transform="translate(1852.7 106.5) scale(0.79)" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></g>
+<text x="1892.2" y="112" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#a78bfa">VERBIAGE</text>
+<text x="1892.2" y="130.5" font-size="15" font-weight="650" fill="#f1f5f9">Curator</text>
+<line x1="1844.2" y1="149" x2="2133.94" y2="149" stroke="#1f2738" stroke-width="1"/>
+<text x="1844.2" y="170" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Verbiage · Copy · Wording</text>
+<rect class="status" x="2129.94" y="96" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="1828.2" cy="136" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
+<circle class="port" cx="1989.07" cy="189" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
 </g>
 <g class="node" data-id="human" tabindex="0">
-<rect x="83" y="414" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
-<rect x="84" y="415" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="99" y="429" width="36" height="36" rx="9" fill="#fbbf24" fill-opacity=".14" stroke="#fbbf24" stroke-opacity=".28"/>
-<g transform="translate(107.5 437.5) scale(0.79)" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></g>
-<text x="147" y="443" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#fbbf24">HUMAN</text>
-<text x="147" y="461.5" font-size="15" font-weight="650" fill="#f1f5f9">Human</text>
-<line x1="99" y1="480" x2="388.73" y2="480" stroke="#1f2738" stroke-width="1"/>
-<text x="99" y="501" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">User / Owner · Requests · Goals</text>
-<rect class="status" x="384.73" y="427" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="404.73" cy="459" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
-<circle class="port" cx="404.73" cy="475" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
+<rect x="83" y="379" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="84" y="380" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="99" y="394" width="36" height="36" rx="9" fill="#fbbf24" fill-opacity=".14" stroke="#fbbf24" stroke-opacity=".28"/>
+<g transform="translate(107.5 402.5) scale(0.79)" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></g>
+<text x="147" y="408" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#fbbf24">HUMAN</text>
+<text x="147" y="426.5" font-size="15" font-weight="650" fill="#f1f5f9">Human</text>
+<line x1="99" y1="445" x2="388.73" y2="445" stroke="#1f2738" stroke-width="1"/>
+<text x="99" y="466" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">User / Owner · Requests · Goals</text>
+<rect class="status" x="384.73" y="392" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="404.73" cy="424" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
+<circle class="port" cx="404.73" cy="440" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
 </g>
 <g class="node highlighted" data-id="pm" tabindex="0">
-<rect x="664.73" y="414" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#818cf8" stroke-width="1.5" filter="url(#wfg-glow)"/>
-<rect x="661.73" y="411" width="327.73" height="112" rx="17" fill="none" stroke="#818cf8" stroke-opacity=".22" stroke-width="4" pointer-events="none"/>
-<rect x="665.73" y="415" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="680.73" y="429" width="36" height="36" rx="9" fill="#818cf8" fill-opacity=".14" stroke="#818cf8" stroke-opacity=".28"/>
-<g transform="translate(689.23 437.5) scale(0.79)" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></g>
-<text x="728.73" y="443" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#818cf8">PROJECT MANAGER</text>
-<text x="728.73" y="461.5" font-size="15" font-weight="650" fill="#f1f5f9">Project Manager</text>
-<line x1="680.73" y1="480" x2="970.47" y2="480" stroke="#1f2738" stroke-width="1"/>
-<text x="680.73" y="501" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Intake · Spec · Fast vs Full Path</text>
-<rect class="status" x="966.47" y="427" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="664.73" cy="459" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
-<circle class="port" cx="664.73" cy="475" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
-<circle class="port" cx="986.47" cy="459" r="3.5" fill="#0b0f19" stroke="#818cf8" stroke-width="1.5"/>
-<circle class="port" cx="986.47" cy="475" r="3.5" fill="#0b0f19" stroke="#22d3ee" stroke-width="1.5"/>
-<circle class="port" cx="825.6" cy="520" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
-<circle class="port" cx="817.6" cy="414" r="3.5" fill="#0b0f19" stroke="#f472b6" stroke-width="1.5"/>
-<circle class="port" cx="833.6" cy="414" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
+<rect x="664.73" y="379" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#818cf8" stroke-width="1.5" filter="url(#wfg-glow)"/>
+<rect x="661.73" y="376" width="327.73" height="112" rx="17" fill="none" stroke="#818cf8" stroke-opacity=".22" stroke-width="4" pointer-events="none"/>
+<rect x="665.73" y="380" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="680.73" y="394" width="36" height="36" rx="9" fill="#818cf8" fill-opacity=".14" stroke="#818cf8" stroke-opacity=".28"/>
+<g transform="translate(689.23 402.5) scale(0.79)" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></g>
+<text x="728.73" y="408" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#818cf8">PROJECT MANAGER</text>
+<text x="728.73" y="426.5" font-size="15" font-weight="650" fill="#f1f5f9">Project Manager</text>
+<line x1="680.73" y1="445" x2="970.47" y2="445" stroke="#1f2738" stroke-width="1"/>
+<text x="680.73" y="466" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Intake · Spec · Fast vs Full Path</text>
+<rect class="status" x="966.47" y="392" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="664.73" cy="424" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
+<circle class="port" cx="664.73" cy="440" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
+<circle class="port" cx="986.47" cy="424" r="3.5" fill="#0b0f19" stroke="#818cf8" stroke-width="1.5"/>
+<circle class="port" cx="986.47" cy="440" r="3.5" fill="#0b0f19" stroke="#22d3ee" stroke-width="1.5"/>
+<circle class="port" cx="833.6" cy="485" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
+<circle class="port" cx="817.6" cy="379" r="3.5" fill="#0b0f19" stroke="#f472b6" stroke-width="1.5"/>
+<circle class="port" cx="833.6" cy="379" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
+<circle class="port" cx="817.6" cy="485" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
 </g>
 <g class="node" data-id="planner" tabindex="0">
-<rect x="1246.47" y="414" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
-<rect x="1247.47" y="415" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="1262.47" y="429" width="36" height="36" rx="9" fill="#22d3ee" fill-opacity=".14" stroke="#22d3ee" stroke-opacity=".28"/>
-<g transform="translate(1270.97 437.5) scale(0.79)" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></g>
-<text x="1310.47" y="443" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#22d3ee">PLANNING</text>
-<text x="1310.47" y="461.5" font-size="15" font-weight="650" fill="#f1f5f9">Code Planner</text>
-<line x1="1262.47" y1="480" x2="1552.2" y2="480" stroke="#1f2738" stroke-width="1"/>
-<text x="1262.47" y="501" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Tech Plan · Acceptance Criteria · Review</text>
-<rect class="status" x="1548.2" y="427" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="1246.47" cy="459" r="3.5" fill="#0b0f19" stroke="#818cf8" stroke-width="1.5"/>
-<circle class="port" cx="1246.47" cy="475" r="3.5" fill="#0b0f19" stroke="#22d3ee" stroke-width="1.5"/>
-<circle class="port" cx="1568.2" cy="459" r="3.5" fill="#0b0f19" stroke="#22d3ee" stroke-width="1.5"/>
-<circle class="port" cx="1568.2" cy="475" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
-<circle class="port" cx="1407.34" cy="520" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
-<circle class="port" cx="1423.34" cy="520" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
-<circle class="port" cx="1399.34" cy="414" r="3.5" fill="#0b0f19" stroke="#f472b6" stroke-width="1.5"/>
-<circle class="port" cx="1391.34" cy="520" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
-<circle class="port" cx="1415.34" cy="414" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
+<rect x="1246.47" y="379" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="1247.47" y="380" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="1262.47" y="394" width="36" height="36" rx="9" fill="#22d3ee" fill-opacity=".14" stroke="#22d3ee" stroke-opacity=".28"/>
+<g transform="translate(1270.97 402.5) scale(0.79)" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></g>
+<text x="1310.47" y="408" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#22d3ee">PLANNING</text>
+<text x="1310.47" y="426.5" font-size="15" font-weight="650" fill="#f1f5f9">Code Planner</text>
+<line x1="1262.47" y1="445" x2="1552.2" y2="445" stroke="#1f2738" stroke-width="1"/>
+<text x="1262.47" y="466" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Tech Plan · Acceptance Criteria · Review</text>
+<rect class="status" x="1548.2" y="392" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="1246.47" cy="424" r="3.5" fill="#0b0f19" stroke="#818cf8" stroke-width="1.5"/>
+<circle class="port" cx="1246.47" cy="440" r="3.5" fill="#0b0f19" stroke="#22d3ee" stroke-width="1.5"/>
+<circle class="port" cx="1568.2" cy="424" r="3.5" fill="#0b0f19" stroke="#22d3ee" stroke-width="1.5"/>
+<circle class="port" cx="1568.2" cy="440" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
+<circle class="port" cx="1407.34" cy="485" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
+<circle class="port" cx="1423.34" cy="485" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
+<circle class="port" cx="1399.34" cy="379" r="3.5" fill="#0b0f19" stroke="#f472b6" stroke-width="1.5"/>
+<circle class="port" cx="1391.34" cy="485" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<circle class="port" cx="1415.34" cy="379" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
 </g>
 <g class="node" data-id="code" tabindex="0">
-<rect x="1828.2" y="414" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
-<rect x="1829.2" y="415" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="1844.2" y="429" width="36" height="36" rx="9" fill="#34d399" fill-opacity=".14" stroke="#34d399" stroke-opacity=".28"/>
-<g transform="translate(1852.7 437.5) scale(0.79)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></g>
-<text x="1892.2" y="443" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#34d399">ENGINEERING</text>
-<text x="1892.2" y="461.5" font-size="15" font-weight="650" fill="#f1f5f9">Code</text>
-<line x1="1844.2" y1="480" x2="2133.94" y2="480" stroke="#1f2738" stroke-width="1"/>
-<text x="1844.2" y="501" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Code · Unit Tests · Quick Edits</text>
-<rect class="status" x="2129.94" y="427" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="1828.2" cy="451" r="3.5" fill="#0b0f19" stroke="#22d3ee" stroke-width="1.5"/>
-<circle class="port" cx="1828.2" cy="467" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
-<circle class="port" cx="1973.07" cy="520" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
-<circle class="port" cx="1989.07" cy="520" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
-<circle class="port" cx="2005.07" cy="520" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
-<circle class="port" cx="1828.2" cy="483" r="3.5" fill="#0b0f19" stroke="#fb7185" stroke-width="1.5"/>
-<circle class="port" cx="2149.94" cy="467" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="1828.2" y="379" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="1829.2" y="380" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="1844.2" y="394" width="36" height="36" rx="9" fill="#34d399" fill-opacity=".14" stroke="#34d399" stroke-opacity=".28"/>
+<g transform="translate(1852.7 402.5) scale(0.79)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></g>
+<text x="1892.2" y="408" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#34d399">ENGINEERING</text>
+<text x="1892.2" y="426.5" font-size="15" font-weight="650" fill="#f1f5f9">Code</text>
+<line x1="1844.2" y1="445" x2="2133.94" y2="445" stroke="#1f2738" stroke-width="1"/>
+<text x="1844.2" y="466" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Stateless Dispatcher · Fresh Agent / PR</text>
+<rect class="status" x="2129.94" y="392" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="1828.2" cy="416" r="3.5" fill="#0b0f19" stroke="#22d3ee" stroke-width="1.5"/>
+<circle class="port" cx="1828.2" cy="432" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
+<circle class="port" cx="1981.07" cy="485" r="3.5" fill="#0b0f19" stroke="#fbbf24" stroke-width="1.5"/>
+<circle class="port" cx="1997.07" cy="485" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
+<circle class="port" cx="1828.2" cy="448" r="3.5" fill="#0b0f19" stroke="#fb7185" stroke-width="1.5"/>
+<circle class="port" cx="2149.94" cy="424" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<circle class="port" cx="2149.94" cy="440" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
 </g>
 <g class="node" data-id="procurement" tabindex="0">
-<rect x="83" y="710" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
-<rect x="84" y="711" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="99" y="725" width="36" height="36" rx="9" fill="#fb923c" fill-opacity=".14" stroke="#fb923c" stroke-opacity=".28"/>
-<g transform="translate(107.5 733.5) scale(0.79)" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.5h10.8l2-8H6"/></g>
-<text x="147" y="739" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#fb923c">SHARED SERVICE</text>
-<text x="147" y="757.5" font-size="15" font-weight="650" fill="#f1f5f9">Procurement</text>
-<line x1="99" y1="776" x2="388.73" y2="776" stroke="#1f2738" stroke-width="1"/>
-<text x="99" y="797" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Sources · Libraries · Docs</text>
-<rect class="status" x="384.73" y="723" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="83" cy="763" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
-<circle class="port" cx="243.87" cy="710" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
-<circle class="port" cx="243.87" cy="816" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
-<circle class="port" cx="404.73" cy="763" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="83" y="971" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="84" y="972" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="99" y="986" width="36" height="36" rx="9" fill="#fb923c" fill-opacity=".14" stroke="#fb923c" stroke-opacity=".28"/>
+<g transform="translate(107.5 994.5) scale(0.79)" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.5h10.8l2-8H6"/></g>
+<text x="147" y="1000" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#fb923c">SHARED SERVICE</text>
+<text x="147" y="1018.5" font-size="15" font-weight="650" fill="#f1f5f9">Procurement</text>
+<line x1="99" y1="1037" x2="388.73" y2="1037" stroke="#1f2738" stroke-width="1"/>
+<text x="99" y="1058" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Sources · Libraries · Docs</text>
+<rect class="status" x="384.73" y="984" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="235.87" cy="971" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<circle class="port" cx="83" cy="1024" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<circle class="port" cx="251.87" cy="971" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<circle class="port" cx="243.87" cy="1077" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<circle class="port" cx="404.73" cy="1024" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
 </g>
 <g class="node" data-id="test" tabindex="0">
-<rect x="1246.47" y="710" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
-<rect x="1247.47" y="711" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="1262.47" y="725" width="36" height="36" rx="9" fill="#a78bfa" fill-opacity=".14" stroke="#a78bfa" stroke-opacity=".28"/>
-<g transform="translate(1270.97 733.5) scale(0.79)" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></g>
-<text x="1310.47" y="739" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#a78bfa">QUALITY</text>
-<text x="1310.47" y="757.5" font-size="15" font-weight="650" fill="#f1f5f9">Test (QA)</text>
-<line x1="1262.47" y1="776" x2="1552.2" y2="776" stroke="#1f2738" stroke-width="1"/>
-<text x="1262.47" y="797" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Black-Box Tests · Preview QA · Sign-Off</text>
-<rect class="status" x="1548.2" y="723" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="1399.34" cy="710" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
-<circle class="port" cx="1568.2" cy="771" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
-<circle class="port" cx="1568.2" cy="755" r="3.5" fill="#0b0f19" stroke="#fb7185" stroke-width="1.5"/>
-<circle class="port" cx="1415.34" cy="710" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
-<circle class="port" cx="1407.34" cy="816" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<rect x="1246.47" y="675" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="1247.47" y="676" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="1262.47" y="690" width="36" height="36" rx="9" fill="#a78bfa" fill-opacity=".14" stroke="#a78bfa" stroke-opacity=".28"/>
+<g transform="translate(1270.97 698.5) scale(0.79)" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></g>
+<text x="1310.47" y="704" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#a78bfa">QUALITY</text>
+<text x="1310.47" y="722.5" font-size="15" font-weight="650" fill="#f1f5f9">Test (QA)</text>
+<line x1="1262.47" y1="741" x2="1552.2" y2="741" stroke="#1f2738" stroke-width="1"/>
+<text x="1262.47" y="762" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">QA Dispatcher · E2E Tests · Sign-Off</text>
+<rect class="status" x="1548.2" y="688" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="1399.34" cy="675" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
+<circle class="port" cx="1568.2" cy="736" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
+<circle class="port" cx="1568.2" cy="720" r="3.5" fill="#0b0f19" stroke="#fb7185" stroke-width="1.5"/>
+<circle class="port" cx="1415.34" cy="675" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
+<circle class="port" cx="1399.34" cy="781" r="3.5" fill="#0b0f19" stroke="#fb923c" stroke-width="1.5"/>
+<circle class="port" cx="1415.34" cy="781" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
 </g>
 <g class="node" data-id="ci" tabindex="0">
-<rect x="1828.2" y="710" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
-<rect x="1829.2" y="711" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
-<rect x="1844.2" y="725" width="36" height="36" rx="9" fill="#38bdf8" fill-opacity=".14" stroke="#38bdf8" stroke-opacity=".28"/>
-<g transform="translate(1852.7 733.5) scale(0.79)" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></g>
-<text x="1892.2" y="739" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#38bdf8">AUTOMATION</text>
-<text x="1892.2" y="757.5" font-size="15" font-weight="650" fill="#f1f5f9">CI / GitHub Actions</text>
-<line x1="1844.2" y1="776" x2="2133.94" y2="776" stroke="#1f2738" stroke-width="1"/>
-<text x="1844.2" y="797" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Build · Auto Tests · Secret Scan · Preview</text>
-<rect class="status" x="2129.94" y="723" width="8" height="8" rx="2.5" fill="#22c55e"/>
-<circle class="port" cx="1981.07" cy="710" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
-<circle class="port" cx="1997.07" cy="710" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
-<circle class="port" cx="1828.2" cy="763" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
+<rect x="1828.2" y="675" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="1829.2" y="676" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="1844.2" y="690" width="36" height="36" rx="9" fill="#38bdf8" fill-opacity=".14" stroke="#38bdf8" stroke-opacity=".28"/>
+<g transform="translate(1852.7 698.5) scale(0.79)" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></g>
+<text x="1892.2" y="704" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#38bdf8">AUTOMATION</text>
+<text x="1892.2" y="722.5" font-size="15" font-weight="650" fill="#f1f5f9">CI / GitHub Actions</text>
+<line x1="1844.2" y1="741" x2="2133.94" y2="741" stroke="#1f2738" stroke-width="1"/>
+<text x="1844.2" y="762" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Build · Auto Tests · Secret Scan · Preview</text>
+<rect class="status" x="2129.94" y="688" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="1989.07" cy="675" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
+<circle class="port" cx="1828.2" cy="720" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
+<circle class="port" cx="1989.07" cy="781" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
+<circle class="port" cx="1828.2" cy="736" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
+</g>
+<g class="node" data-id="codecloud" tabindex="0">
+<rect x="1828.2" y="971" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="1829.2" y="972" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="1844.2" y="986" width="36" height="36" rx="9" fill="#34d399" fill-opacity=".14" stroke="#34d399" stroke-opacity=".28"/>
+<g transform="translate(1852.7 994.5) scale(0.79)" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></g>
+<text x="1892.2" y="1000" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#34d399">CLOUD AGENT</text>
+<text x="1892.2" y="1018.5" font-size="15" font-weight="650" fill="#f1f5f9">Fresh Cloud Agent</text>
+<line x1="1844.2" y1="1037" x2="2133.94" y2="1037" stroke="#1f2738" stroke-width="1"/>
+<text x="1844.2" y="1058" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Per PR · Code · Unit Tests · PR</text>
+<rect class="status" x="2129.94" y="984" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="2149.94" cy="1024" r="3.5" fill="#0b0f19" stroke="#34d399" stroke-width="1.5"/>
+<circle class="port" cx="1989.07" cy="971" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
+</g>
+<g class="node" data-id="qacloud" tabindex="0">
+<rect x="1246.47" y="971" width="321.73" height="106" rx="14" fill="url(#wfg-card)" stroke="#252e42" stroke-width="1" filter="url(#wfg-shadow)"/>
+<rect x="1247.47" y="972" width="319.73" height="104" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1" pointer-events="none"/>
+<rect x="1262.47" y="986" width="36" height="36" rx="9" fill="#a78bfa" fill-opacity=".14" stroke="#a78bfa" stroke-opacity=".28"/>
+<g transform="translate(1270.97 994.5) scale(0.79)" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></g>
+<text x="1310.47" y="1000" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#a78bfa">CLOUD AGENT</text>
+<text x="1310.47" y="1018.5" font-size="15" font-weight="650" fill="#f1f5f9">Fresh Cloud Agent</text>
+<line x1="1262.47" y1="1037" x2="1552.2" y2="1037" stroke="#1f2738" stroke-width="1"/>
+<text x="1262.47" y="1058" font-size="11.5" font-weight="450" font-family="&#x27;Geist Mono&#x27;, &#x27;JetBrains Mono&#x27;, &#x27;Roboto Mono&#x27;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#7c8aa5">Per PR · Black-Box E2E · tests/e2e/</text>
+<rect class="status" x="1548.2" y="984" width="8" height="8" rx="2.5" fill="#22c55e"/>
+<circle class="port" cx="1407.34" cy="971" r="3.5" fill="#0b0f19" stroke="#a78bfa" stroke-width="1.5"/>
+<circle class="port" cx="1568.2" cy="1024" r="3.5" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.5"/>
 </g>
 </g>
 <g class="pills">
 <g class="pill" data-from="human" data-to="pm">
-<rect x="468.17" y="421" width="125.61" height="26" rx="13" fill="#0b0f19"/>
-<rect x="468.17" y="421" width="125.61" height="26" rx="13" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.42"/>
-<circle cx="483.17" cy="434" r="3" fill="#fbbf24"/>
-<text x="493.17" y="438" font-size="11" font-weight="650" fill="#fcd571">Requests / goals</text>
+<rect x="468.17" y="386" width="125.61" height="26" rx="13" fill="#0b0f19"/>
+<rect x="468.17" y="386" width="125.61" height="26" rx="13" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.42"/>
+<circle cx="483.17" cy="399" r="3" fill="#fbbf24"/>
+<text x="493.17" y="403" font-size="11" font-weight="650" fill="#fcd571">Requests / goals</text>
 </g>
 <g class="pill" data-from="pm" data-to="human">
-<rect x="490.59" y="487" width="95.77" height="26" rx="13" fill="#0b0f19"/>
-<rect x="490.59" y="487" width="95.77" height="26" rx="13" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.42"/>
-<circle cx="505.59" cy="500" r="3" fill="#fbbf24"/>
-<text x="515.59" y="504" font-size="11" font-weight="650" fill="#fcd571">Final result</text>
+<rect x="490.59" y="452" width="95.77" height="26" rx="13" fill="#0b0f19"/>
+<rect x="490.59" y="452" width="95.77" height="26" rx="13" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.42"/>
+<circle cx="505.59" cy="465" r="3" fill="#fbbf24"/>
+<text x="515.59" y="469" font-size="11" font-weight="650" fill="#fcd571">Final result</text>
 </g>
 <g class="pill" data-from="pm" data-to="planner">
-<rect x="1049.92" y="421" width="125.61" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1049.92" y="421" width="125.61" height="26" rx="13" fill="#818cf8" fill-opacity="0.16" stroke="#818cf8" stroke-opacity="0.42"/>
-<circle cx="1064.92" cy="434" r="3" fill="#818cf8"/>
-<text x="1074.92" y="438" font-size="11" font-weight="650" fill="#adb4fa">Full feature spec</text>
+<rect x="1049.92" y="386" width="125.61" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1049.92" y="386" width="125.61" height="26" rx="13" fill="#818cf8" fill-opacity="0.16" stroke="#818cf8" stroke-opacity="0.42"/>
+<circle cx="1064.92" cy="399" r="3" fill="#818cf8"/>
+<text x="1074.92" y="403" font-size="11" font-weight="650" fill="#adb4fa">Full feature spec</text>
 </g>
 <g class="pill" data-from="planner" data-to="pm">
-<rect x="1035.75" y="487" width="168.94" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1035.75" y="487" width="168.94" height="26" rx="13" fill="#22d3ee" fill-opacity="0.16" stroke="#22d3ee" stroke-opacity="0.42"/>
-<circle cx="1050.75" cy="500" r="3" fill="#22d3ee"/>
-<text x="1060.75" y="504" font-size="11" font-weight="650" fill="#6fe2f4">Final report / escalations</text>
+<rect x="1035.75" y="452" width="168.94" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1035.75" y="452" width="168.94" height="26" rx="13" fill="#22d3ee" fill-opacity="0.16" stroke="#22d3ee" stroke-opacity="0.42"/>
+<circle cx="1050.75" cy="465" r="3" fill="#22d3ee"/>
+<text x="1060.75" y="469" font-size="11" font-weight="650" fill="#6fe2f4">Final report / escalations</text>
 </g>
 <g class="pill" data-from="planner" data-to="code">
-<rect x="1648.34" y="417" width="99.73" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1648.34" y="417" width="99.73" height="26" rx="13" fill="#22d3ee" fill-opacity="0.16" stroke="#22d3ee" stroke-opacity="0.42"/>
-<circle cx="1663.34" cy="430" r="3" fill="#22d3ee"/>
-<text x="1673.34" y="434" font-size="11" font-weight="650" fill="#6fe2f4">Spec &amp; plan</text>
+<rect x="1648.34" y="382" width="99.73" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1648.34" y="382" width="99.73" height="26" rx="13" fill="#22d3ee" fill-opacity="0.16" stroke="#22d3ee" stroke-opacity="0.42"/>
+<circle cx="1663.34" cy="395" r="3" fill="#22d3ee"/>
+<text x="1673.34" y="399" font-size="11" font-weight="650" fill="#6fe2f4">Spec &amp; plan</text>
 </g>
 <g class="pill" data-from="code" data-to="planner">
-<rect x="1637.1" y="483" width="122.21" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1637.1" y="483" width="122.21" height="26" rx="13" fill="#34d399" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.42"/>
-<circle cx="1652.1" cy="496" r="3" fill="#34d399"/>
-<text x="1662.1" y="500" font-size="11" font-weight="650" fill="#7be2bd">PR / escalations</text>
+<rect x="1637.1" y="448" width="122.21" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1637.1" y="448" width="122.21" height="26" rx="13" fill="#34d399" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.42"/>
+<circle cx="1652.1" cy="461" r="3" fill="#34d399"/>
+<text x="1662.1" y="465" font-size="11" font-weight="650" fill="#7be2bd">PR / escalations</text>
 </g>
 <g class="pill" data-from="pm" data-to="code">
-<rect x="1083.24" y="554" width="173.2" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1083.24" y="554" width="173.2" height="26" rx="13" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.42"/>
-<circle cx="1098.24" cy="567" r="3" fill="#fbbf24"/>
-<text x="1108.24" y="571" font-size="11" font-weight="650" fill="#fcd571">Fast path ↔ (quick edits)</text>
+<rect x="1091.24" y="519" width="173.2" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1091.24" y="519" width="173.2" height="26" rx="13" fill="#fbbf24" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.42"/>
+<circle cx="1106.24" cy="532" r="3" fill="#fbbf24"/>
+<text x="1116.24" y="536" font-size="11" font-weight="650" fill="#fcd571">Fast path ↔ (quick edits)</text>
 </g>
 <g class="pill" data-from="planner" data-to="test">
-<rect x="1332.33" y="627" width="142.02" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1332.33" y="627" width="142.02" height="26" rx="13" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.42"/>
-<circle cx="1347.33" cy="640" r="3" fill="#a78bfa"/>
-<text x="1357.33" y="644" font-size="11" font-weight="650" fill="#c6b4fc">Acceptance criteria</text>
-</g>
-<g class="pill" data-from="code" data-to="ci">
-<rect x="1809.42" y="602" width="151.3" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1809.42" y="602" width="151.3" height="26" rx="13" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.42"/>
-<circle cx="1824.42" cy="615" r="3" fill="#38bdf8"/>
-<text x="1834.42" y="619" font-size="11" font-weight="650" fill="#7ed4fa">PR push (build &amp; test)</text>
+<rect x="1332.33" y="542" width="142.02" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1332.33" y="542" width="142.02" height="26" rx="13" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.42"/>
+<circle cx="1347.33" cy="555" r="3" fill="#a78bfa"/>
+<text x="1357.33" y="559" font-size="11" font-weight="650" fill="#c6b4fc">Acceptance criteria</text>
 </g>
 <g class="pill" data-from="ci" data-to="code">
-<rect x="2029.17" y="602" width="143.8" height="26" rx="13" fill="#0b0f19"/>
-<rect x="2029.17" y="602" width="143.8" height="26" rx="13" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.42"/>
-<circle cx="2044.17" cy="615" r="3" fill="#38bdf8"/>
-<text x="2054.17" y="619" font-size="11" font-weight="650" fill="#7ed4fa">Pass / fail + preview</text>
+<rect x="2021.17" y="567" width="143.8" height="26" rx="13" fill="#0b0f19"/>
+<rect x="2021.17" y="567" width="143.8" height="26" rx="13" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.42"/>
+<circle cx="2036.17" cy="580" r="3" fill="#38bdf8"/>
+<text x="2046.17" y="584" font-size="11" font-weight="650" fill="#7ed4fa">Pass / fail + preview</text>
 </g>
 <g class="pill" data-from="ci" data-to="test">
-<rect x="1631.41" y="788" width="133.58" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1631.41" y="788" width="133.58" height="26" rx="13" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.42"/>
-<circle cx="1646.41" cy="801" r="3" fill="#38bdf8"/>
-<text x="1656.41" y="805" font-size="11" font-weight="650" fill="#7ed4fa">Preview &amp; test run</text>
+<rect x="1631.41" y="749" width="133.58" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1631.41" y="749" width="133.58" height="26" rx="13" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.42"/>
+<circle cx="1646.41" cy="762" r="3" fill="#38bdf8"/>
+<text x="1656.41" y="766" font-size="11" font-weight="650" fill="#7ed4fa">Preview &amp; test run</text>
 </g>
 <g class="pill" data-from="test" data-to="code">
-<rect x="1568.75" y="606" width="114.9" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1568.75" y="606" width="114.9" height="26" rx="13" fill="#fb7185" fill-opacity="0.16" stroke="#fb7185" stroke-opacity="0.42"/>
-<circle cx="1583.75" cy="619" r="3" fill="#fb7185"/>
-<text x="1593.75" y="623" font-size="11" font-weight="650" fill="#fca3b0">Fixes (max 3x)</text>
+<rect x="1568.75" y="571" width="114.9" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1568.75" y="571" width="114.9" height="26" rx="13" fill="#fb7185" fill-opacity="0.16" stroke="#fb7185" stroke-opacity="0.42"/>
+<circle cx="1583.75" cy="584" r="3" fill="#fb7185"/>
+<text x="1593.75" y="588" font-size="11" font-weight="650" fill="#fca3b0">Fixes (max 3x)</text>
 </g>
 <g class="pill" data-from="test" data-to="planner">
-<rect x="1331.43" y="668" width="151.81" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1331.43" y="668" width="151.81" height="26" rx="13" fill="#34d399" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.42"/>
-<circle cx="1346.43" cy="681" r="3" fill="#34d399"/>
-<text x="1356.43" y="685" font-size="11" font-weight="650" fill="#7be2bd">Independent QA pass</text>
+<rect x="1343.43" y="592" width="151.81" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1343.43" y="592" width="151.81" height="26" rx="13" fill="#34d399" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.42"/>
+<circle cx="1358.43" cy="605" r="3" fill="#34d399"/>
+<text x="1368.43" y="609" font-size="11" font-weight="650" fill="#7be2bd">Independent QA pass</text>
 </g>
 <g class="pill" data-from="pm" data-to="gd">
-<rect x="770.35" y="281" width="102.5" height="26" rx="13" fill="#0b0f19"/>
-<rect x="770.35" y="281" width="102.5" height="26" rx="13" fill="#f472b6" fill-opacity="0.16" stroke="#f472b6" stroke-opacity="0.42"/>
-<circle cx="785.35" cy="294" r="3" fill="#f472b6"/>
-<text x="795.35" y="298" font-size="11" font-weight="650" fill="#f8a3d0">Graphics ↔</text>
+<rect x="770.35" y="246" width="102.5" height="26" rx="13" fill="#0b0f19"/>
+<rect x="770.35" y="246" width="102.5" height="26" rx="13" fill="#f472b6" fill-opacity="0.16" stroke="#f472b6" stroke-opacity="0.42"/>
+<circle cx="785.35" cy="259" r="3" fill="#f472b6"/>
+<text x="795.35" y="263" font-size="11" font-weight="650" fill="#f8a3d0">Graphics ↔</text>
 </g>
 <g class="pill" data-from="planner" data-to="gd">
-<rect x="1145.4" y="133" width="102.5" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1145.4" y="133" width="102.5" height="26" rx="13" fill="#f472b6" fill-opacity="0.16" stroke="#f472b6" stroke-opacity="0.42"/>
-<circle cx="1160.4" cy="146" r="3" fill="#f472b6"/>
-<text x="1170.4" y="150" font-size="11" font-weight="650" fill="#f8a3d0">Graphics ↔</text>
+<rect x="1145.4" y="98" width="102.5" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1145.4" y="98" width="102.5" height="26" rx="13" fill="#f472b6" fill-opacity="0.16" stroke="#f472b6" stroke-opacity="0.42"/>
+<circle cx="1160.4" cy="111" r="3" fill="#f472b6"/>
+<text x="1170.4" y="115" font-size="11" font-weight="650" fill="#f8a3d0">Graphics ↔</text>
 </g>
 <g class="pill" data-from="pm" data-to="curator">
-<rect x="938.58" y="354" width="102.64" height="26" rx="13" fill="#0b0f19"/>
-<rect x="938.58" y="354" width="102.64" height="26" rx="13" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.42"/>
-<circle cx="953.58" cy="367" r="3" fill="#a78bfa"/>
-<text x="963.58" y="371" font-size="11" font-weight="650" fill="#c6b4fc">Verbiage ↔</text>
+<rect x="938.58" y="319" width="102.64" height="26" rx="13" fill="#0b0f19"/>
+<rect x="938.58" y="319" width="102.64" height="26" rx="13" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.42"/>
+<circle cx="953.58" cy="332" r="3" fill="#a78bfa"/>
+<text x="963.58" y="336" font-size="11" font-weight="650" fill="#c6b4fc">Verbiage ↔</text>
+</g>
+<g class="pill" data-from="pm" data-to="procurement">
+<rect x="436.91" y="690" width="179.65" height="26" rx="13" fill="#0b0f19"/>
+<rect x="436.91" y="690" width="179.65" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
+<circle cx="451.91" cy="703" r="3" fill="#fb923c"/>
+<text x="461.91" y="707" font-size="11" font-weight="650" fill="#fcb880">Product / content research</text>
 </g>
 <g class="pill" data-from="gd" data-to="procurement">
-<rect x="381.05" y="58" width="124.5" height="26" rx="13" fill="#0b0f19"/>
-<rect x="381.05" y="58" width="124.5" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
-<circle cx="396.05" cy="71" r="3" fill="#fb923c"/>
-<text x="406.05" y="75" font-size="11" font-weight="650" fill="#fcb880">Graphic sources</text>
+<rect x="75" y="529.5" width="124.5" height="26" rx="13" fill="#0b0f19"/>
+<rect x="75" y="529.5" width="124.5" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
+<circle cx="90" cy="542.5" r="3" fill="#fb923c"/>
+<text x="100" y="546.5" font-size="11" font-weight="650" fill="#fcb880">Graphic sources</text>
 </g>
 <g class="pill" data-from="planner" data-to="procurement">
-<rect x="754.62" y="577" width="125.96" height="26" rx="13" fill="#0b0f19"/>
-<rect x="754.62" y="577" width="125.96" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
-<circle cx="769.62" cy="590" r="3" fill="#fb923c"/>
-<text x="779.62" y="594" font-size="11" font-weight="650" fill="#fcb880">Research &amp; docs</text>
+<rect x="530.73" y="519" width="125.96" height="26" rx="13" fill="#0b0f19"/>
+<rect x="530.73" y="519" width="125.96" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
+<circle cx="545.73" cy="532" r="3" fill="#fb923c"/>
+<text x="555.73" y="536" font-size="11" font-weight="650" fill="#fcb880">Research &amp; docs</text>
 </g>
 <g class="pill" data-from="code" data-to="procurement">
-<rect x="1158.76" y="850" width="98.3" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1158.76" y="850" width="98.3" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
-<circle cx="1173.76" cy="863" r="3" fill="#fb923c"/>
-<text x="1183.76" y="867" font-size="11" font-weight="650" fill="#fcb880">Libs &amp; deps</text>
+<rect x="1158.76" y="1111" width="98.3" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1158.76" y="1111" width="98.3" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
+<circle cx="1173.76" cy="1124" r="3" fill="#fb923c"/>
+<text x="1183.76" y="1128" font-size="11" font-weight="650" fill="#fcb880">Libs &amp; deps</text>
 </g>
 <g class="pill" data-from="test" data-to="procurement">
-<rect x="868.11" y="800" width="97.84" height="26" rx="13" fill="#0b0f19"/>
-<rect x="868.11" y="800" width="97.84" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
-<circle cx="883.11" cy="813" r="3" fill="#fb923c"/>
-<text x="893.11" y="817" font-size="11" font-weight="650" fill="#fcb880">Docs &amp; refs</text>
+<rect x="864.11" y="765" width="97.84" height="26" rx="13" fill="#0b0f19"/>
+<rect x="864.11" y="765" width="97.84" height="26" rx="13" fill="#fb923c" fill-opacity="0.16" stroke="#fb923c" stroke-opacity="0.42"/>
+<circle cx="879.11" cy="778" r="3" fill="#fb923c"/>
+<text x="889.11" y="782" font-size="11" font-weight="650" fill="#fcb880">Docs &amp; refs</text>
 </g>
 <g class="pill" data-from="planner" data-to="curator">
-<rect x="1650.88" y="281" width="102.64" height="26" rx="13" fill="#0b0f19"/>
-<rect x="1650.88" y="281" width="102.64" height="26" rx="13" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.42"/>
-<circle cx="1665.88" cy="294" r="3" fill="#a78bfa"/>
-<text x="1675.88" y="298" font-size="11" font-weight="650" fill="#c6b4fc">Verbiage ↔</text>
+<rect x="1650.88" y="246" width="102.64" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1650.88" y="246" width="102.64" height="26" rx="13" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.42"/>
+<circle cx="1665.88" cy="259" r="3" fill="#a78bfa"/>
+<text x="1675.88" y="263" font-size="11" font-weight="650" fill="#c6b4fc">Verbiage ↔</text>
+</g>
+<g class="pill" data-from="code" data-to="codecloud">
+<rect x="2185.94" y="719" width="164.13" height="26" rx="13" fill="#0b0f19"/>
+<rect x="2185.94" y="719" width="164.13" height="26" rx="13" fill="#34d399" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.42"/>
+<circle cx="2200.94" cy="732" r="3" fill="#34d399"/>
+<text x="2210.94" y="736" font-size="11" font-weight="650" fill="#7be2bd">Launch fresh agent / PR</text>
+</g>
+<g class="pill" data-from="codecloud" data-to="ci">
+<rect x="1775.19" y="866.75" width="199.88" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1775.19" y="866.75" width="199.88" height="26" rx="13" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.42"/>
+<circle cx="1790.19" cy="879.75" r="3" fill="#38bdf8"/>
+<text x="1800.19" y="883.75" font-size="11" font-weight="650" fill="#7ed4fa">PR commits (code + unit tests)</text>
+</g>
+<g class="pill" data-from="test" data-to="qacloud">
+<rect x="1329.28" y="838" width="164.13" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1329.28" y="838" width="164.13" height="26" rx="13" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.42"/>
+<circle cx="1344.28" cy="851" r="3" fill="#a78bfa"/>
+<text x="1354.28" y="855" font-size="11" font-weight="650" fill="#c6b4fc">Launch fresh agent / PR</text>
+</g>
+<g class="pill" data-from="qacloud" data-to="ci">
+<rect x="1555.15" y="867" width="129.05" height="26" rx="13" fill="#0b0f19"/>
+<rect x="1555.15" y="867" width="129.05" height="26" rx="13" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.42"/>
+<circle cx="1570.15" cy="880" r="3" fill="#38bdf8"/>
+<text x="1580.15" y="884" font-size="11" font-weight="650" fill="#7ed4fa">E2E test commits</text>
 </g>
 </g>
 </svg>
