@@ -41,7 +41,7 @@ This document describes the design of the TZP.ca Inc. site as implemented. Part 
 | `assets/exhibit-bay.js` | ES module. Loads `data/agent-workflow-v2.json`, renders the schematic in three micro-depth layers, focus/close, `window.TZPExhibit` status API. |
 | `assets/tzp-brand-mark.svg` | Brand mark, used as header logo and favicon. |
 | `assets/agent-build-workflow-v2.svg` | Static schematic shown when JavaScript is off or the JSON fails to load. Contains no scripts, external references or agent ids. |
-| `data/agent-workflow-v2.json` | Workflow graph (9 nodes, 21 edges) with every node's `details` object removed, because `details` held internal agent ids. |
+| `data/agent-workflow-v2.json` | Workflow graph (11 nodes, 25 edges; `@Code` and `@Test` are stateless dispatchers launching fresh Cloud Coding Agents per PR) with every node's `details` object removed, because `details` held internal agent ids. |
 | `data/projects.json`, `data/posts.json` | Unchanged from `main`. |
 
 Classic scripts load with `defer`; the two new files are ES modules, which run after them, so `window.TZP` is available.
@@ -103,8 +103,8 @@ Each plane header row is a `<button class="plane-handle">` with a name such as `
 
 - Frame labels: `EXHIBIT 04 · AGENT WORKFLOW v2`, `Z = -1.20 · FOCUS ↗` (becomes `Z = 0.00 · FOCUSED` with a `Close` button), `HOSTED SCHEMATIC · MULTI-AGENT BUILD PIPELINE`, `DEPTH LAYERS: NODES Z 0.0 · TRACES Z -0.15 · DOT GRID Z -0.35`, footer note and `LIVE MONITOR READY` with a 6px pip.
 - Inline SVG (`viewBox="0 0 800 600"`, `role="group"`, `aria-label="Multi-agent build pipeline schematic"`) built with `createElementNS`, inside a `preserve-3d` wrapper with `perspective: 900px`: dot grid at `translateZ(-35px)`, traces at `-15px`, nodes at `0`.
-- All 9 nodes from the JSON are rendered on the 4×3 grid. Display labels: `gd` Design / SVG / Visuals, `curator` Curator / Digest, `human` Human / Owner, `pm` Project TZP / Orchestrator, `planner` Planner / Spec & Tasks, `code` Code / Builder, `procurement` Procurement / Sources · Docs, `test` Test / QA / Verify Gate, `ci` CI / CD / Deploy. No personal name is shown.
-- 21 edges: orthogonal elbow connectors from side midpoints, edge colour, dashed when `dashed`; solid edges get a slow flow animation (off in flat/reduced motion). Edge labels appear when focused. Pairs of edges between the same two nodes are offset so both are visible.
+- All 11 nodes from the JSON are rendered on the 4×4 grid. Display labels: `gd` Design / SVG / Visuals, `curator` Curator / Digest, `human` Human / Owner, `pm` Project TZP / Orchestrator, `planner` Planner / Spec & Tasks, `code` Code / Dispatcher, `procurement` Procurement / Sources · Docs, `test` Test / QA / Dispatcher, `ci` CI / CD / Deploy, `codecloud` Cloud Agent / Code · Unit · PR, `qacloud` Cloud Agent / Black-Box E2E. No personal name is shown.
+- 25 edges: orthogonal elbow connectors from side midpoints, routed through the gaps when a direct elbow would cross a node, edge colour, dashed when `dashed`; solid edges get a slow flow animation (off in flat/reduced motion). Edge labels appear when focused. Pairs of edges between the same two nodes are offset so both are visible.
 - Each node has an HTML `<button>` overlay with visually hidden text (label, subtitle, category, status). Hover or focus shows a small detail card. On touch layouts the buttons' hit area is extended vertically into the row gaps.
 - Focus: `FOCUS ↗`, a click on the bay frame (not on a node), the `Architecture` nav item, the `Focus Exhibit Bay ↗` button, or `#exhibit` on load. In stage layout the bay moves to the centre at Z 0 and the stack dims and becomes `inert`. `Close` or `Escape` returns it to rest and restores focus to the opener. In stacked layout it expands in place.
 - If the JSON fails, the static SVG fallback image stays; otherwise `Schematic unavailable.`.
