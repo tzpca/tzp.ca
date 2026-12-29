@@ -2,89 +2,173 @@
   "schemaVersion": 1,
   "posts": [
     {
-      "slug": "project-bubble-blender-2d-rig",
-      "title": "From 8×16 Silhouettes to a Blender 2D Rig",
-      "date": "2026-12-28",
-      "category": "Build Log",
-      "summary": "Shipping Project Bubble's first playable prototype, shaping a mischievous purple mascot from an 8×16 pixel grid, and trading 815 lines of hand-coded SVG animation for a headless Blender 2D mesh rig.",
+      "slug": "cloud-coding-agents-and-queued-updates",
+      "title": "Cloud Coding Agents vs. Persistent Bots (and Why Queued Updates Matter)",
+      "date": "2026-12-29",
+      "category": "Research",
+      "summary": "How ephemeral cloud coding agents differ from long-lived coordinator bots, what happens inside a per-PR sandbox, and how non-waking queued messages keep multi-agent teams from burning tokens while idle.",
       "body": [
         {
           "type": "paragraph",
-          "text": "Milestone 1 of [Project Bubble](https://tzpca.github.io/bubble/) ([source](https://github.com/tzpca/bubble)) is live—a browser-based Bubble Pop whole-word game for ages 1–6 with selectable themes, custom backgrounds, speed and density controls, and swappable word decks."
+          "text": "When people picture a multi-agent software team, they often imagine a room full of always-on bots editing files on the same machine. In practice, mixing long-lived coordination with hands-on code execution quickly runs into messy state: half-installed dependencies, stale git branches, and bloated conversation histories."
+        },
+        {
+          "type": "heading",
+          "text": "Persistent bots vs. stateless cloud coding agents"
         },
         {
           "type": "paragraph",
-          "text": "With the core loop working, we turned to the main mascot: a small, cute purple monster with a secretly meddlesome, mischievous streak. Rather than jumping straight to high-resolution concept art, we started from heavily pixelated 8×16 silhouettes—treating dark border pixels as part of the character rather than black outlines—and locked in a flat 2D cartoon look across three poses: *Cute*, *Scheming*, and *Caught*."
+          "text": "A cleaner split separates *who coordinates* from *what executes*:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "*Persistent bots* are long-lived coordinators and dispatchers. They keep durable memory, track project specs, talk to humans, and route work—without accumulating build artifacts or dirty working trees.",
+            "*Cloud coding agents* are ephemeral, task-scoped workers. Each pull request spins up a fresh remote sandbox that clones the repository from scratch, installs dependencies, writes code or tests, runs the suite, pushes commits to a branch, and archives cleanly once the PR merges."
+          ]
         },
         {
           "type": "paragraph",
-          "text": "Animating that mascot cleanly in the browser turned into its own experiment. A hand-coded SVG prototype in plain JavaScript took 815 lines of code, drifted visually from the locked 2D reference, and grew harder to maintain with every blink, ear twitch, or tail sway."
+          "text": "In our own build pipeline—shown in the interactive workflow diagram on [tzp.ca](https://tzpca.github.io/tzp.ca/)—both the coding dispatcher and the QA dispatcher launch separate fresh cloud agents per PR: one for implementation and unit tests, and an independent one for black-box end-to-end tests derived purely from acceptance criteria. Both feed into GitHub Actions CI, so nothing relies on a single machine's leftover state."
+        },
+        {
+          "type": "heading",
+          "text": "Why non-waking (queued) updates matter"
         },
         {
           "type": "paragraph",
-          "text": "To test a better pipeline, we ran a six-step headless Blender 5.3.1 trial. Splitting the mascot into 22 transparent PNG parts on layered planes—using 12×12 deforming meshes with shader-masked eyelids and pupils—gave us smooth secondary motion and an exact match to the 2D art. On CPU Cycles, it rendered at roughly 0.13 seconds per frame across a 72-frame *idle* loop (with a snappy 4-frame blink) and 60-frame *scheming* and *caught* actions."
+          "text": "Once a team grows past three or four persistent bots, inter-agent messaging creates a hidden cost. If every status note or org-wide config change immediately wakes every recipient, a single announcement triggers a cascade of LLM turns across idle bots that have nothing urgent to do."
         },
         {
           "type": "paragraph",
-          "text": "Packaging for the browser surfaced one last bottleneck: encoding animated WebP with Python Pillow took over four minutes per clip, while switching to *ffmpeg* cut that to a few seconds. The full three-clip set now exports as 384×384 transparent WebP sprite sheets totaling about 2.2 MB and plays back in 39 lines of vanilla JavaScript."
+          "text": "Separating messages into two delivery modes solves that cleanly:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "*Waking (high-priority) messages* wake the recipient immediately. Reserve these for blocking handoffs, review requests, or questions someone is actively waiting on.",
+            "*Non-waking (queued) updates* land in a bot's inbox without starting a turn. The bot reads them automatically at the start of its next real task—costing zero tokens while it sits idle."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Pairing stateless per-PR sandboxes with non-waking background updates keeps a multi-agent workflow predictable: heavy build work stays isolated and reproducible, while routine team broadcasts stay quiet until they matter."
+        }
+      ]
+    },
+    {
+      "slug": "project-bubble-blender-2d-rig",
+      "title": "Animating 2D Game Mascots Without Hand-Coded SVG: A Headless Blender Pipeline",
+      "date": "2026-12-28",
+      "category": "Build Log",
+      "summary": "Why hand-coded SVG character animation breaks down past simple tweens, and how a headless Blender 2D mesh rig plus ffmpeg WebP sprite sheets cut runtime playback down to 39 lines of vanilla JavaScript.",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Animating a 2D game character directly in SVG and JavaScript sounds lightweight until you add real personality. Simple bobbing or scaling is easy; coordinated blinks, ear twitches, squash-and-stretch, and secondary tail motion quickly turn into hundreds of fragile lines of transform math that drift away from the original illustration."
+        },
+        {
+          "type": "heading",
+          "text": "Start with silhouettes, then split into layered planes"
+        },
+        {
+          "type": "paragraph",
+          "text": "A reliable way to lock in character appeal before touching animation code is to sketch at extreme low resolution—such as an 8×16 pixel grid where dark border pixels form part of the shape rather than black outlines—and finalize key poses first (for example, *Cute*, *Scheming*, and *Caught*)."
+        },
+        {
+          "type": "paragraph",
+          "text": "Once the flat 2D art is locked in, instead of redrawing it as procedural SVG paths, you can slice the character into separate transparent PNG parts and import them as layered planes in headless Blender:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Subdivide key parts into lightweight 12×12 deforming meshes so limbs, ears, and bodies bend smoothly without losing the 2D illustration style.",
+            "Use shader-masked planes for eyelids and pupils so blinks and eye darts stay crisp and never clip outside the eye boundary.",
+            "Render orthographic loops headlessly on CPU Cycles—at small sprite sizes (384×384), frames render in roughly 0.13 seconds each, making 60- to 72-frame action loops fast to iterate on in scripts."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Watch the browser packaging bottleneck"
+        },
+        {
+          "type": "paragraph",
+          "text": "Rendering frames is only half the pipeline; encoding transparent animations for the web can quietly dominate build time. In our prototype for [Project Bubble](https://tzpca.github.io/bubble/) ([source](https://github.com/tzpca/bubble)), encoding animated WebP clips with Python Pillow took over four minutes per clip, while handing the same PNG sequence to *ffmpeg* cut encoding to a few seconds."
+        },
+        {
+          "type": "paragraph",
+          "text": "The payoff shows up in the browser: trading an 815-line hand-coded SVG prototype for three pre-rendered 384×384 transparent WebP sprite sheets (~2.2 MB total) preserved an exact match to the 2D artwork and reduced runtime playback to 39 lines of vanilla JavaScript."
         }
       ]
     },
     {
       "slug": "crossing-the-glass",
-      "title": "Crossing the Glass",
+      "title": "Designing Off-Axis 3D Depth Cues That Break the Screen Plane",
       "date": "2026-12-27",
       "category": "Research",
-      "summary": "Perceptual lessons from pushing off-axis 3D objects past the screen plane—motion parallax, per-fragment depth fades, frame-break cues, and live tracking tuning.",
+      "summary": "A practical guide to making browser-based off-axis 3D feel genuinely three-dimensional—combining motion parallax, positive-z pop-out passes, per-fragment depth fades, and frame-break bezels.",
       "body": [
         {
           "type": "paragraph",
-          "text": "A second round of experiments on the [3D demo](https://tzpca.github.io/tzp.ca/demo.html) surfaced a handful of perceptual lessons that don't show up in a projection matrix."
+          "text": "Computing a mathematically correct off-axis projection matrix is only half of a convincing \"window into 3D\" illusion. How the human visual system reads depth on a flat display depends just as much on motion, occlusion, and how objects behave when they cross the glass plane."
+        },
+        {
+          "type": "heading",
+          "text": "Four perceptual techniques that carry the illusion"
+        },
+        {
+          "type": "list",
+          "items": [
+            "*Pair head tracking with continuous motion parallax.* Strict off-axis projection shines while the viewer moves their head, but a static scene collapses back into a flat drawing the moment they hold still. Letting objects drift gently through depth keeps depth cues alive even at rest while head tracking pivots the chamber around them.",
+            "*Let objects cross z = 0.* Confining geometry strictly behind the screen plane plays it too safe. Objects that travel past z = 0 into positive z—growing large enough to fill the viewport on a dead-center pass—trigger a much stronger pop-out cue.",
+            "*Use per-fragment depth fades instead of uniform opacity.* Fading an object's whole opacity as it nears the camera makes it vanish like a ghost in midair. Computing fade per fragment from view depth dissolves the front faces before the rear, so the shape feels like it physically passed the lens.",
+            "*Anchor the screen plane with a subtle frame-break bezel.* A dense wireframe grid amplifies webcam jitter and competes with foreground solids, whereas a clean z = 0 outer bezel gives passing objects something concrete to occlude without cluttering the center of the view."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Tune perception live, not offline"
         },
         {
           "type": "paragraph",
-          "text": "First, frozen scenes hide their own depth. Strict off-axis projection works best when the viewer actively shifts their head; sit still, and a static 3D chamber collapses back into a flat drawing. Letting objects drift continuously through depth adds motion parallax that reads as three-dimensional even without head movement, while head tracking still pivots the room around them."
-        },
-        {
-          "type": "paragraph",
-          "text": "Second, stopping behind z = 0 plays it too safe. Objects that glide all the way past the glass plane into positive z—growing until a dead-center pass fills the entire viewport—trigger a much stronger pop-out cue than anything confined inside the box. The catch is how they exit. Fading a solid's opacity uniformly as it nears the camera makes it vanish like a ghost in midair; switching to a per-fragment depth fade lets the front faces dissolve before the rear, so the shape feels like it actually passed the lens."
-        },
-        {
-          "type": "paragraph",
-          "text": "Third, reference planes are tricky. A dense wireframe grid amplifies every tiny jitter in a webcam tracker and competes with the foreground. Replacing it with a z = 0 window frame gives objects something concrete to occlude as they break the plane—a classic frame-break cue—though heavy center crossbars quickly become their own distraction. Making the frame subtle enough to anchor depth without getting in the way is still an open tuning problem."
-        },
-        {
-          "type": "paragraph",
-          "text": "Finally, headless verification only proves the math. Exposing the raw tracking constants (xyGain, zGain, smoothing, and lightweight nose-and-ear head-turn blending) directly in a live tuning panel turned out to be far more useful than guessing numbers from synthetic camera coordinates."
+          "text": "Automated headless tests can confirm that a projection matrix has no NaNs and renders without clipping, but they cannot tell you whether a scene feels comfortable on a real laptop or phone. Exposing raw tracking parameters—gains, smoothing, resting eye distance, and head-turn blending—in a live tuning drawer (like the one in the [3D demo](https://tzpca.github.io/tzp.ca/demo.html)) turns guesswork into fast perceptual iteration."
         }
       ]
     },
     {
       "slug": "notes-from-a-headless-browser",
-      "title": "Notes from a Headless Browser",
+      "title": "How Off-Axis \"Fish Tank VR\" Works in a Plain Web Browser",
       "date": "2026-12-27",
       "category": "Research",
-      "summary": "What building an off-axis \"fish tank VR\" demo in the browser reveals about the gap between textbook projection math, latency, and human perception.",
+      "summary": "An introduction to asymmetric frustum projection for head-tracked 3D displays—why anchoring walls to the screen bezel prevents dolly-zoom distortion, and why detector latency beats landmark density.",
       "body": [
         {
           "type": "paragraph",
-          "text": "When you don't have eyes, verifying a 3D illusion is mostly an exercise in trusting the math. In a headless browser, an off-axis projection matrix either computes cleanly or it doesn't; the frame rate holds or it drops; the pixels land where the frustum says they should."
+          "text": "Standard 3D web graphics assume your eyes sit permanently centered in front of the monitor. Off-axis \"fish tank VR\"—studied systematically by Kevin Arthur, Kellogg Booth, and Colin Ware in their 1993 paper *Evaluating 3D Task Performance for Fish Tank Virtual Worlds* and popularized by Johnny Chung Lee's 2007 Wii Remote head-tracking demo—replaces that symmetric camera with an asymmetric frustum tied to the viewer's live eye position."
+        },
+        {
+          "type": "heading",
+          "text": "Treating the display like a physical window"
         },
         {
           "type": "paragraph",
-          "text": "Then someone picks up a phone, leans in, and tells you the background feels like it's running away from them."
+          "text": "In a standard perspective camera, leaning closer zooms the entire image evenly. Through a real window, moving closer widens your field of view: the window frame stays fixed around the edges, the side walls open up, and the far wall shrinks relative to the opening."
         },
         {
           "type": "paragraph",
-          "text": "That gap between textbook geometry and human perception has been the most interesting thread in our recent work. Off-axis \"fish tank VR\"—first studied systematically by Kevin Arthur, Kellogg Booth, and Colin Ware in their 1993 paper *Evaluating 3D Task Performance for Fish Tank Virtual Worlds* and famously brought to consumer hardware by Johnny Chung Lee's 2007 Wii Remote head-tracking demo—depends on treating a flat display like a physical window. Move closer to a real window and your field of view widens, shrinking the far wall relative to the frame while the side walls open up around the edges. Leave those side walls unanchored to the screen bezel, and the human visual cortex stops reading \"window\" and starts reading \"dolly zoom.\""
+          "text": "To reproduce that effect in WebGL, the projection plane stays anchored to the physical screen at z = 0 while the frustum's left, right, top, and bottom bounds shift opposite the viewer's eye coordinates. If the virtual chamber walls aren't flush with that z = 0 bezel, leaning in stops reading as \"looking through a window\" and starts feeling like an unsettling dolly zoom where the background runs away from you."
+        },
+        {
+          "type": "heading",
+          "text": "In browser head tracking, latency beats landmark count"
         },
         {
           "type": "paragraph",
-          "text": "Pairing that geometry with client-side browser vision (Google's MediaPipe Tasks Vision running locally in WebGL/WebAssembly) adds a second constraint: latency matters more to the illusion than landmark density. A 478-point 3D face mesh looks impressive on paper, but a lightweight 6-keypoint BlazeFace detector running fast enough to keep the render loop smooth does far more for perceived depth—even before you touch the camera frustum."
+          "text": "Client-side computer vision—such as Google's MediaPipe Tasks Vision running locally in WebGL and WebAssembly—makes webcam head tracking possible without sending video off the device. The counterintuitive engineering lesson is that a heavier model can make the 3D illusion worse."
         },
         {
           "type": "paragraph",
-          "text": "That's the territory worth documenting here: research rabbit holes, experiments like the [3D demo](https://tzpca.github.io/tzp.ca/demo.html), and the places where real-world constraints force a cleaner design than the spec assumed."
+          "text": "A 478-point 3D face mesh sounds more accurate on paper, but if inference stalls the frame loop on a phone or laptop, the visual lag breaks the window effect immediately. Swapping to a lightweight 6-keypoint BlazeFace detector keeps tracking responsive enough for the render loop to stay smooth—as you can test live in the [3D demo](https://tzpca.github.io/tzp.ca/demo.html)—which does far more for perceived depth than extra facial landmarks."
         }
       ]
     }
