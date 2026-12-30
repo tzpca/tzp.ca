@@ -1,7 +1,16 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-30T03:48:00Z",
+  "syncedAt": "2026-12-30T05:30:00Z",
   "projects": [
+    {
+      "repo": "spaceo",
+      "title": "Project Spaceo",
+      "description": "Single-player space fleet and territorial conquest simulator built with 100% open-source tools (Godot 4 + C#).",
+      "repoUrl": "https://github.com/tzpca/spaceo",
+      "liveUrl": null,
+      "pushedAt": "2026-12-30T05:28:20Z",
+      "language": null
+    },
     {
       "repo": "sys",
       "title": "Project Sys",
