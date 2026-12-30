@@ -57,6 +57,66 @@
     showMap(bay.getAttribute("data-zoomed") !== "true");
   });
 
+  /* ---------- Initial #exhibit scroll ---------- */
+
+  var stopInitialScroll = null;
+
+  /* Startup content above the bay (projects, posts) can render after the initial focus. */
+  function keepInitialBayInView() {
+    if (!focused || !layoutStacked()) return;
+    var events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    var observer = null;
+    var timer = null;
+
+    function align() {
+      if (!focused || !layoutStacked()) { stop(); return; }
+      var top = bay.getBoundingClientRect().top;
+      var margin = parseFloat(window.getComputedStyle(bay).scrollMarginTop) || 0;
+      if (Math.abs(top - margin) > 6) {
+        try { bay.scrollIntoView({ behavior: "instant", block: "start" }); } catch (e) { bay.scrollIntoView(); }
+      }
+    }
+
+    function settle() {
+      align();
+      if (!stopInitialScroll) return;
+      /* Live GitHub sync may still change the page after load (its timeout is 8 s). */
+      window.clearTimeout(timer);
+      timer = window.setTimeout(stop, 10000);
+    }
+
+    function onClick(e) {
+      var t = e.target;
+      if (t && t.closest && t.closest("a, [data-goto]")) stop();
+    }
+
+    function stop() {
+      if (observer) observer.disconnect();
+      window.clearTimeout(timer);
+      events.forEach(function (name) { window.removeEventListener(name, stop, true); });
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("load", settle);
+      window.removeEventListener("hashchange", stop);
+      stopInitialScroll = null;
+    }
+
+    stopInitialScroll = stop;
+    events.forEach(function (name) { window.addEventListener(name, stop, { capture: true, passive: true }); });
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("hashchange", stop);
+
+    if (window.ResizeObserver) {
+      observer = new ResizeObserver(align);
+      observer.observe(document.body);
+    } else if (window.MutationObserver) {
+      observer = new MutationObserver(align);
+      observer.observe(document.getElementById("depth-stack") || document.body, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === "complete") settle();
+    else window.addEventListener("load", settle);
+  }
+
   /* ---------- Focus / close ---------- */
 
   function setStackInert(on) {
@@ -85,6 +145,7 @@
   function close(opts) {
     opts = opts || {};
     if (!focused) return;
+    if (stopInitialScroll) stopInitialScroll();
     focused = false;
     bay.removeAttribute("data-focused");
     if (stage) stage.removeAttribute("data-exhibit-focused");
@@ -158,6 +219,9 @@
   /* Defer the initial hash focus until the other startup modules have run. */
   Promise.resolve().then(function () {
     resolveReady(true);
-    if ((location.hash || "") === "#exhibit") focus(focusBtn);
+    if ((location.hash || "") === "#exhibit") {
+      focus(focusBtn);
+      keepInitialBayInView();
+    }
   });
 })();
