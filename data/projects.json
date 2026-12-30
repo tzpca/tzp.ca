@@ -1,7 +1,16 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-28T05:30:00Z",
+  "syncedAt": "2026-12-30T03:48:00Z",
   "projects": [
+    {
+      "repo": "sys",
+      "title": "Project Sys",
+      "description": "Rental tracker for residential, commercial, and industrial space, including parking spots.",
+      "repoUrl": "https://github.com/tzpca/sys",
+      "liveUrl": null,
+      "pushedAt": "2026-12-29T16:55:25Z",
+      "language": null
+    },
     {
       "repo": "bubble",
       "title": "Project Bubble",
