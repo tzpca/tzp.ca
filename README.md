@@ -1,6 +1,6 @@
 # TZP.ca Inc. website
 
-> **Architectural Stage redesign (Batch 1 + Batch 2).** The site now uses a dark architectural stage: a four-plane Z-depth stack (Overview, Build Log, Projects Directory, Architecture), an Exhibit Bay with the multi-agent build workflow schematic, and a matching dark blog. See [DESIGN.md](DESIGN.md), Part A. The sections below describe the data loading and blog rules, which are unchanged.
+> **Architectural Stage redesign (Batch 1 + Batch 2).** The site now uses a dark architectural stage: a four-plane Z-depth stack (Overview, Build Log, Projects Directory, Architecture), an Exhibit Bay with the repo-derived agent-config wiring map, and a matching dark blog. See [DESIGN.md](DESIGN.md), Part A. The sections below describe the data loading and blog rules, which are unchanged.
 
 Source for the TZP.ca Inc. landing page and blog, published with GitHub Pages at
 <https://tzpca.github.io/tzp.ca/>.
@@ -111,6 +111,7 @@ Then open <http://localhost:8000/>. All internal links and asset paths are relat
 - No build step, no external dependencies.
 - No `.github/` directory or GitHub Actions workflows; deployment is the existing GitHub Pages build from `main` (root).
 - No `CNAME` file is added; the custom domain is not configured here.
+- Unit tests for the Exhibit Bay and its wiring map: `node --test tests/unit/wiring-graph.test.mjs` (see [tests/README.md](tests/README.md)).
 - No inline styles or scripts; dynamic content is built with DOM APIs only (`textContent`, never `innerHTML`).
 - No LinkedIn, Credly or contact email links.
 
@@ -119,11 +120,11 @@ Then open <http://localhost:8000/>. All internal links and asset paths are relat
 - `index.html` has four planes: **Overview** (hero + the two curated project cards), **Build Log** (latest posts or the empty state), **Projects Directory** (all merged public repositories) and **Architecture**. On desktop they form a Z-depth stack; the active plane sits flush at Z = 0.
 - Navigate with the bottom `Z-DEPTH NAV` rail, the left Z ruler, the header links, by clicking a receding plane header, with the mouse wheel or a vertical swipe, or with the keyboard (`↑`/`↓`, `PageUp`/`PageDown`, `1`–`4`, `Home`, `Escape`). The active plane is reflected in the URL hash (`#overview`, `#build-log`, `#projects`, `#architecture`; `#exhibit` focuses the Exhibit Bay).
 - At 900px and below, with **Flat 2D**, with reduced motion (until you choose otherwise), or without JavaScript, the page is a normal stacked layout with a pill switcher. The Flat 2D choice is stored in `localStorage` under `tzp.flat2d` and shared with `blog.html`.
-- The **Exhibit Bay** renders `data/agent-workflow-v2.json` (10 nodes, 24 edges; internal `details` removed) in three micro-depth layers. It uses a 3-row × 5-column layout with a shared `cloud` node for Fresh Cloud Coding Agents per PR, launched by the stateless `@Code` and `@Test` dispatchers. `FOCUS ↗` brings it to the front; `Close` or `Escape` returns it. `window.TZPExhibit.updateNodeStatus(nodeId, state)` (`idle`, `active`, `waiting`, `done`) is ready for future live monitoring.
+- The **Exhibit Bay** shows `assets/agent-config-wiring.svg`, a static wiring map derived from `tzpca/agent-config` at commit `3f75f69` (32 nodes; communication and grouped edges are bundled into shared paths). Overview fits the whole map to the bay. `FOCUS ↗` brings it to the front and enlarges it for scrolling inside the bay, with a toggle to fit the whole map; `Close` or `Escape` returns it. The same image appears without JavaScript or if the module fails. `window.TZPExhibit.setMonitorState(state)` (`ready`, `live`, `offline`) controls the monitor status.
 - The `Parallax · Eye-Track` pill opens the opt-in local eye-tracking panel (see Batch 2 below).
 - Sync labels read `SYNCED WITH GITHUB` after a live sync and `SAVED PROJECT DATA` otherwise.
 - A display guard keeps `HSK` / `汉语水平考试` out of all visible and accessible text, including for repositories discovered from the GitHub API.
-- New files: `assets/depth-stack.js`, `assets/exhibit-bay.js`, `assets/tzp-brand-mark.svg`, `assets/agent-build-workflow-v2.svg`, `data/agent-workflow-v2.json`.
+- New files: `assets/depth-stack.js`, `assets/exhibit-bay.js`, `assets/tzp-brand-mark.svg`, `assets/agent-config-wiring.svg`.
 
 ## WebGL chamber, off-axis parallax and local eye tracking (Batch 2)
 
@@ -153,7 +154,7 @@ On phones the camera and MediaPipe ran, but nothing moved, for four reasons:
 
 - **Eye mode animates on mobile.** `motionAllowed()` returns true while eye tracking is active, on desktop and mobile. The default camera-off mobile view stays still. When tracking stops, the eye returns to neutral.
 - **Viewport-pinned mobile chamber.** On stacked layouts the canvas moves to `<body>` with `position: fixed; inset: 0`, and the renderer and `halfW` use the viewport size (`halfW ≈ 0.46` at 390×844). It updates on resize, orientation change and `visualViewport` resize. On mobile, eye-tracking offsets are multiplied by 1.35 before clamping. `html[data-eye="on"]` is set while tracking, and `window.TZPStage.getDebug()` reports mode, layout, eye, `halfW`, projection offsets and canvas size.
-- **Visible mobile depth while tracking.** At 900px and below, while tracking is on and Flat 2D is off, cards become slightly translucent (72% alpha) so the chamber shows through. Planes and the blog plane shift by 10px, project cards by 6px, and the Exhibit Bay layers by 4px (dots), 9px (traces) and 14px (nodes), using `--eye-x` / `--eye-y`. If WebGL is unavailable, the CSS chamber shifts the opposite way. A fixed status chip at the bottom-left shows the live status and coordinates; tapping it opens the Eye-Track panel. Flat 2D and reduced motion disable all of this.
+- **Visible mobile depth while tracking.** At 900px and below, while tracking is on and Flat 2D is off, cards become slightly translucent (72% alpha) so the chamber shows through. Planes and the blog plane shift by 10px and project cards by 6px, using `--eye-x` / `--eye-y`. If WebGL is unavailable, the CSS chamber shifts the opposite way. A fixed status chip at the bottom-left shows the live status and coordinates; tapping it opens the Eye-Track panel. Flat 2D and reduced motion disable all of this.
 - **iOS Safari and diagnostics.** The hidden camera `<video>` is attached to the page (`playsinline`, `webkit-playsinline`, `muted`, `autoplay`, explicit `play()`), and tracking waits until `readyState >= 2` and `videoWidth > 0`, failing with “Camera started, but no video frames arrived. Close and reopen the camera.” after 8 s. Frames are skipped until the video time advances, and inference timestamps strictly increase. If `detectForVideo` throws three times in a row on the GPU delegate, the detector is recreated on CPU; if CPU also fails, tracking stops with `Tracker error: <message>`. Load failures name the step: tracking library, WebAssembly engine, or face model.
 - **Live readout.** Status values: `Off`, `Loading tracker…`, `Waiting for face…`, `Calibrating… hold still`, `Tracking`, `No face detected`, `Paused`, `Camera unavailable`, `Tracker error`. While a face is tracked, the panel shows `Eye (x, y, z)` and the chip shows `Tracking (x, y, z)` with smoothed normalized values, updated at most 5 times per second. A `Frames analysed: N · Faces: M` line helps diagnose phones. The pill badge reads `ON`, or `NO FACE` when no face is detected.
 
