@@ -36,9 +36,13 @@ python3 -m http.server 8000                      # local preview at http://local
 
 ## Rules for this project
 
-- Follow the v2 build workflow: full features through `@Code Planner`, trivial edits on the fast path.
+- Follow the v2 build workflow in `tzpca/agent-config/workflows/build-workflow.md`. The
+  full path uses a frozen spec and independent QA by `@Test`. The fast path (copy/doc
+  tweaks, CI/config tweaks, test-only fixes, small single-concern bugfixes) goes Project
+  Manager → Code → Code Planner, with no spec and no `@Test`.
 - Code and permanent tests are the source of truth for what this project does. Keep `DESIGN.md` a compact guardrail document; update it in place only when architecture, constraints or hard-to-reverse decisions change.
-- `specs/` holds only active work; archive merged specs to `specs/archive/` or delete them.
+- `specs/` holds only active full-path work; archive merged specs to `specs/archive/` or delete
+  them. Fast-path changes use the intake Issue and have no spec file.
 - Track tasks, bugs and blockers in GitHub Issues; use the pointer handoffs in `tzpca/agent-config/standards/handoffs.md`.
 - Commit as `tzpca <370948749+tzpca@users.noreply.github.com>`.
 - No personal information or secrets in code, docs, data files or commits.
@@ -49,9 +53,15 @@ python3 -m http.server 8000                      # local preview at http://local
 - The blog is educational; keep posts factual, attributed and free of personal information.
 - Camera eye tracking is opt-in and local only; never record, store or upload frames. No gyroscope or device-orientation input.
 - Keep the site usable with keyboard, Flat 2D, reduced motion and JavaScript disabled. Demo changes must not alter main-site defaults unless the spec says so.
-- Change only the files a spec allows.
+- Change only the files a spec allows on the full path, or only the files within the intake Issue's
+  scope on the fast path.
 
 ## Release
 
-- Merge requires CI pass (when CI exists; this repo has no CI workflow yet), `@Code Planner` review and independent QA PASS from `@Test`. Permanent tests and `tests/README.md` are committed for every `[unit]`/`[e2e]` acceptance criterion.
+- Merge requires CI pass (when CI exists; this repo has no CI workflow yet) and `@Code Planner`
+  review. The full path also requires independent QA PASS from `@Test`; the fast path does not.
+  Permanent tests and `tests/README.md` are committed for every `[unit]`/`[e2e]` acceptance
+  criterion.
+- On the full path, `@Test` must not re-run suites that CI already passed on the exact PR head SHA;
+  its independent QA covers checks that CI does not cover.
 - Auto-merge is allowed once the merge gate is green. GitHub Pages deploys automatically from `main` (root); production needs no separate Owner approval unless the change is risky, in which case the Owner approves through the Project Manager.
